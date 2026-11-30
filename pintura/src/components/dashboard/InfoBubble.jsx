@@ -1,73 +1,56 @@
-import React, { useMemo } from 'react';
+import React, { useState } from 'react';
 import { ClockIcon } from '../common/Icons';
+import { selectPetTip, bubbleReminderLabel } from '../../utils/petBubble';
 import { useSettings } from '../../context/SettingsContext';
 
-export default function InfoBubble({ activeReminder, activePet }) {
+export default function InfoBubble({ activeReminder, activePet, now }) {
   const { t, language } = useSettings();
 
-  const tips = useMemo(() => ({
-    'Perro': [
-      language === 'en' ? "Don't forget the daily walk! It helps release energy." : language === 'pt' ? "Não esqueça o passeio diário! Ajuda a liberar energia." : "¡No olvides el paseo diario! Ayuda a liberar energía.",
-      language === 'en' ? "Fresh water is vital for their hydration today." : language === 'pt' ? "Água fresca é vital para a hidratação hoje." : "El agua fresca es vital para su hidratación hoy.",
-      language === 'en' ? "A bit of play strengthens your bond with them." : language === 'pt' ? "Um pouco de brincadeira fortalece seu vínculo." : "Un ratito de juego fortalece tu vínculo con ellos.",
-      language === 'en' ? "Check if their vaccines are up to date this month." : language === 'pt' ? "Verifique se as vacinas estão em dia este mês." : "Revisa si sus vacunas están al día este mes."
-    ],
-    'Gato': [
-      language === 'en' ? "Cleaning their litter box is key to their comfort." : language === 'pt' ? "A limpeza da caixa de areia é a chave para o conforto." : "La limpieza de su arena es clave para su comodidad.",
-      language === 'en' ? "A new scratcher will prevent them from using your furniture." : language === 'pt' ? "Um novo arranhador evitará que usem seus móveis." : "Un rascador nuevo evitará que use tus muebles.",
-      language === 'en' ? "Brushing their fur prevents annoying hairballs." : language === 'pt' ? "Escovar os pelos evita bolas de pelo irritantes." : "Cepillar su pelo evita las molestas bolas de pelo.",
-      language === 'en' ? "Playing with laser pointers stimulates their hunting instinct." : language === 'pt' ? "Brincar com ponteiras laser estimula o instinto caçador." : "Jugar con punteros láser estimula su instinto cazador."
-    ],
-    'Ave': [
-      language === 'en' ? "Make sure there are no drafts nearby." : language === 'pt' ? "Certifique-se de que não haja correntes de ar por perto." : "Asegúrate de que no haya corrientes de aire cerca.",
-      language === 'en' ? "Fresh fruits are a delicious treat today." : language === 'pt' ? "Frutas frescas são um petisco delicioso hoje." : "Las frutas frescas son un premio delicioso hoy.",
-      language === 'en' ? "Clean their water bowl to prevent bacteria." : language === 'pt' ? "Limpe o bebedouro para evitar bactérias." : "Limpia su bebedero para evitar bacterias.",
-      language === 'en' ? "A bit of indirect sunlight is very good for them." : language === 'pt' ? "Um pouco de sol indireto faz muito bem." : "Un ratito de sol indirecto les hace muy bien."
-    ],
-    'Conejo': [
-      language === 'en' ? "Hay should always be available for their teeth." : language === 'pt' ? "O feno deve estar sempre disponível para os dentes." : "El heno debe estar siempre disponible para sus dientes.",
-      language === 'en' ? "Check that they have enough space to jump today." : language === 'pt' ? "Verifique se eles têm espaço suficiente para pular hoje." : "Revisa que tenga espacio suficiente para saltar hoy.",
-      language === 'en' ? "Green leafy vegetables are their favorites." : language === 'pt' ? "Vegetais de folhas verdes são os seus favoritos." : "Las verduras de hoja verde son sus favoritas.",
-      language === 'en' ? "A gentle brushing will help them feel pampered." : language === 'pt' ? "Uma escovação suave ajudará a sentirem-se mimados." : "Un cepillado suave le ayudará a sentirse mimado."
-    ],
-    'Default': [
-      language === 'en' ? "Remember to always keep fresh water available." : language === 'pt' ? "Lembre-se de manter sempre água fresca disponível." : "Recuerda mantener siempre agua fresca disponible.",
-      language === 'en' ? "Affection is the best medicine for your pet." : language === 'pt' ? "O carinho é o melhor remédio para o seu pet." : "El cariño es la mejor medicina para tu mascota.",
-      language === 'en' ? "An annual preventive check-up is essential." : language === 'pt' ? "Um check-up preventivo anual é fundamental." : "Un chequeo preventivo al año es fundamental.",
-      language === 'en' ? "Always observe any change in their appetite." : language === 'pt' ? "Observe sempre qualquer mudança no apetite." : "Observa siempre cualquier cambio en su apetito."
-    ]
-  }), [language]);
-
-  const randomTip = useMemo(() => {
-    const speciesTips = tips[activePet?.tipo] || tips['Default'];
-    return speciesTips[Math.floor(Math.random() * speciesTips.length)];
-  }, [activePet, tips]);
-
-  const timeLocale = language === 'en' ? 'en-US' : language === 'pt' ? 'pt-BR' : 'es-ES';
+  const [tipOffset, setTipOffset] = useState(0);
+  const [showTips, setShowTips] = useState(false);
+  const showReminder = Boolean(activeReminder) && !showTips;
+  const tip = selectPetTip(activePet, language, now, tipOffset);
+  const nextLabel = language === 'en' ? 'Another tip' : language === 'pt' ? 'Outra dica' : 'Otro consejo';
+  const sourceLabel = language === 'en' ? 'Source' : language === 'pt' ? 'Fonte' : 'Fuente';
+  const switchLabel = showReminder
+    ? (language === 'en' ? 'View a tip' : language === 'pt' ? 'Ver uma dica' : 'Ver un consejo')
+    : (language === 'en' ? 'View reminder' : language === 'pt' ? 'Ver lembrete' : 'Ver recordatorio');
 
   return (
-    <div className="w-full max-w-[300px] xs:max-w-xs sm:max-w-sm mb-4 sm:mb-8 z-30 animate-float-gentle relative pointer-events-none">
+    <div data-pet-bubble className="w-full max-w-[300px] xs:max-w-xs sm:max-w-sm mb-4 sm:mb-8 z-30 animate-float-gentle relative pointer-events-none">
       <div className="bg-[#e6fcfb] rounded-[1.8rem] sm:rounded-[2rem] p-3.5 sm:p-5 shadow-[0_20px_40px_-15px_rgba(45,155,150,0.4)] relative border-4 border-white pointer-events-auto">
-        <div className="absolute -top-3.5 sm:-top-4 left-1/2 -translate-x-1/2 bg-[#2d9b96] text-white px-4 sm:px-6 py-1 sm:py-1.5 rounded-full font-black text-sm sm:text-lg shadow-md whitespace-nowrap">
-          {activeReminder ? t('home_reminder_label') : t('home_tip_label')}
+        <div data-pet-bubble-label className="absolute -top-3.5 sm:-top-4 left-1/2 -translate-x-1/2 bg-[#2d9b96] text-white px-4 sm:px-6 py-1 sm:py-1.5 rounded-full font-black text-sm sm:text-lg shadow-md whitespace-nowrap">
+          {showReminder ? t('home_reminder_label') : t('home_tip_label')}
         </div>
         
         <div className="mt-2.5 sm:mt-4 flex items-center justify-center gap-2 sm:gap-3 text-center min-h-[48px] sm:min-h-[60px]">
-          {activeReminder ? (
+          {showReminder ? (
             <>
               <div className="flex-shrink-0 text-[#2d9b96] scale-90 sm:scale-100">
                 <ClockIcon />
               </div>
-              <p className="text-[#1a5d5a] font-bold text-sm sm:text-base md:text-lg leading-tight">
-                {activeReminder.titulo} {language === 'en' ? 'at' : language === 'pt' ? 'às' : 'a las'} <br/>
-                <span className="font-black">{new Date(activeReminder.fechaHora).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' })}</span>
+              <p className="text-[#1a5d5a] font-bold text-sm sm:text-base md:text-lg leading-tight min-w-0 [overflow-wrap:anywhere]">
+                {activeReminder.titulo}<br/>
+                <span className="font-black">{bubbleReminderLabel(activeReminder, language)}</span>
               </p>
             </>
           ) : (
-            <p className="text-[#1a5d5a] font-bold text-xs sm:text-sm md:text-base leading-snug sm:leading-tight italic">
-              {randomTip}
+            <p className="text-[#1a5d5a] font-bold text-xs sm:text-sm md:text-base leading-snug sm:leading-tight italic [overflow-wrap:anywhere]">
+              {tip.text}
             </p>
           )}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs text-[#1a5d5a]">
+          {!showReminder && tip.source && <a href={tip.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-70 focus-visible:outline focus-visible:outline-2 rounded">
+            {sourceLabel}: {tip.source.name}
+          </a>}
+          {!showReminder && <button type="button" onClick={() => setTipOffset(offset => offset + 1)} className="ml-auto min-h-8 px-2 font-black underline underline-offset-2 hover:opacity-70 focus-visible:outline focus-visible:outline-2 rounded">
+            {nextLabel}
+          </button>}
+          {activeReminder && <button type="button" onClick={() => setShowTips(value => !value)} className="min-h-8 px-2 font-black underline underline-offset-2 hover:opacity-70 focus-visible:outline focus-visible:outline-2 rounded">
+            {switchLabel}
+          </button>}
         </div>
 
         <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[15px] border-l-transparent border-t-[25px] border-t-[#e6fcfb] border-r-[15px] border-r-transparent drop-shadow-md"></div>

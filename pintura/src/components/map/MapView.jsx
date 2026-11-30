@@ -1,6 +1,6 @@
 import CustomIcon from '../common/CustomIcon';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { GoogleMap, useJsApiLoader, MarkerF, InfoWindow, Autocomplete } from '@react-google-maps/api';
+import { GoogleMap, useJsApiLoader, MarkerF, InfoWindow } from '@react-google-maps/api';
 import { MapPinIcon, SearchIcon, ClinicFavoriteIcon } from '../common/Icons';
 import { useUserLocation } from '../../hooks/useUserLocation';
 import { useNearbyPlaces } from '../../hooks/useNearbyPlaces';
@@ -30,15 +30,32 @@ export default function MapView({ activePet, onPetUpdated }) {
 
   const [map, setMap] = useState(null);
   const [selectedPlace, setSelectedPlace] = useState(null);
-  const [autocomplete, setAutocomplete] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [mapCenter, setMapCenter] = useState(null);
   const [favoriteClinic, setFavoriteClinic] = useState(null);
   const [showToast, setShowToast] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [pendingPlace, setPendingPlace] = useState(null);
-  const searchInputRef = useRef(null);
+  const sessionTokenRef = useRef(null);
+  const debounceRef = useRef(null);
+  const searchContainerRef = useRef(null);
 
   const isInitialLoading = !isLoaded || locationLoading;
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (activePet?.clinicasFavoritas && activePet.clinicasFavoritas.length > 0) {
@@ -57,23 +74,84 @@ export default function MapView({ activePet, onPetUpdated }) {
     setMap(mapInstance);
   }, []);
 
-  const onAutocompleteLoad = (autocompleteInstance) => {
-    setAutocomplete(autocompleteInstance);
+  const fetchSuggestions = useCallback(async (inputValue) => {
+    const trimmed = inputValue.trim();
+    if (trimmed.length < 2 || !window.google?.maps?.importLibrary) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    try {
+      const { AutocompleteSuggestion, AutocompleteSessionToken } = await window.google.maps.importLibrary('places');
+      if (!sessionTokenRef.current) {
+        sessionTokenRef.current = new AutocompleteSessionToken();
+      }
+
+      const { suggestions: results } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+        input: trimmed,
+        sessionToken: sessionTokenRef.current,
+      });
+
+      const predictions = (results || [])
+        .map((item) => item.placePrediction)
+        .filter(Boolean);
+
+      setSuggestions(predictions);
+      setShowSuggestions(predictions.length > 0);
+    } catch (err) {
+      console.error('Error fetching place suggestions:', err);
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, []);
+
+  const handleSearchInputChange = (e) => {
+    const value = e.target.value;
+    setSearchQuery(value);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (value.trim().length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    debounceRef.current = setTimeout(() => {
+      fetchSuggestions(value);
+    }, 250);
   };
 
-  const onPlaceChanged = () => {
-    if (autocomplete !== null) {
-      const place = autocomplete.getPlace();
-      if (place.geometry && place.geometry.location) {
+  const handleSelectSuggestion = async (prediction) => {
+    try {
+      const place = prediction.toPlace();
+      await place.fetchFields({ fields: ['location', 'displayName', 'formattedAddress'] });
+
+      if (place.location) {
         const newPos = {
-          lat: place.geometry.location.lat(),
-          lng: place.geometry.location.lng(),
+          lat: typeof place.location.lat === 'function' ? place.location.lat() : place.location.lat,
+          lng: typeof place.location.lng === 'function' ? place.location.lng() : place.location.lng,
         };
+        setSearchQuery(prediction.text?.text || place.displayName || '');
+        setSuggestions([]);
+        setShowSuggestions(false);
+        sessionTokenRef.current = null;
         setMapCenter(newPos);
         map?.panTo(newPos);
         map?.setZoom(15);
         fetchNearbyPlaces(map, newPos);
       }
+    } catch (err) {
+      console.error('Error selecting place suggestion:', err);
+    }
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === 'Enter' && suggestions.length > 0) {
+      e.preventDefault();
+      handleSelectSuggestion(suggestions[0]);
+    } else if (e.key === 'Escape') {
+      setShowSuggestions(false);
     }
   };
 
@@ -162,10 +240,10 @@ export default function MapView({ activePet, onPetUpdated }) {
       map.setZoom(15);
       setMapCenter(location);
       fetchNearbyPlaces(map, location);
-
-      if (searchInputRef.current) {
-        searchInputRef.current.value = '';
-      }
+      setSearchQuery('');
+      setSuggestions([]);
+      setShowSuggestions(false);
+      sessionTokenRef.current = null;
     }
   }, [map, location, fetchNearbyPlaces]);
 
@@ -226,20 +304,58 @@ export default function MapView({ activePet, onPetUpdated }) {
           </div>
         ) : (
           <div className="w-full h-full relative animate-in fade-in duration-1000">
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md z-20">
-              <Autocomplete onLoad={onAutocompleteLoad} onPlaceChanged={onPlaceChanged}>
-                <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                    <SearchIcon />
-                  </div>
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder={language === 'en' ? 'Search other area...' : language === 'pt' ? 'Buscar outra área...' : 'Buscar otra zona...'}
-                    className="w-full pl-12 pr-6 py-3 bg-white/90 backdrop-blur-md border-2 border-[#3aaba5]/30 rounded-2xl shadow-xl focus:outline-none focus:border-[#2d9b96] text-[#2d9b96] font-semibold placeholder-[#3aaba5]/50 transition-all text-sm group-hover:border-[#3aaba5]/50"
-                  />
+            <div ref={searchContainerRef} className="absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md z-20">
+              <div className="relative group">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
+                  <SearchIcon />
                 </div>
-              </Autocomplete>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={handleSearchInputChange}
+                  onFocus={() => {
+                    if (suggestions.length > 0) setShowSuggestions(true);
+                  }}
+                  onKeyDown={handleSearchKeyDown}
+                  placeholder={language === 'en' ? 'Search other area...' : language === 'pt' ? 'Buscar outra área...' : 'Buscar otra zona...'}
+                  className="w-full pl-12 pr-6 py-3 bg-white/90 backdrop-blur-md border-2 border-[#3aaba5]/30 rounded-2xl shadow-xl focus:outline-none focus:border-[#2d9b96] text-[#2d9b96] font-semibold placeholder-[#3aaba5]/50 transition-all text-sm group-hover:border-[#3aaba5]/50"
+                />
+              </div>
+
+              {showSuggestions && suggestions.length > 0 && (
+                <ul className="mt-2 bg-white/95 backdrop-blur-md border-2 border-[#3aaba5]/30 rounded-2xl shadow-2xl overflow-hidden max-h-60 overflow-y-auto divide-y divide-teal-50">
+                  {suggestions.map((prediction, index) => {
+                    const mainText =
+                      prediction.structuredFormat?.mainText?.text ||
+                      prediction.mainText?.text ||
+                      prediction.text?.text ||
+                      '';
+                    const secondaryText =
+                      prediction.structuredFormat?.secondaryText?.text ||
+                      prediction.secondaryText?.text ||
+                      '';
+
+                    return (
+                      <li key={prediction.placeId || index}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectSuggestion(prediction)}
+                          className="w-full text-left px-4 py-2.5 hover:bg-teal-50/80 transition-colors flex flex-col gap-0.5"
+                        >
+                          <span className="text-xs font-bold text-[#2d9b96] truncate">
+                            {mainText}
+                          </span>
+                          {secondaryText && (
+                            <span className="text-[10px] font-medium text-gray-500 truncate">
+                              {secondaryText}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
 
             <GoogleMap
@@ -309,31 +425,31 @@ export default function MapView({ activePet, onPetUpdated }) {
 
             {/* Modal de Confirmación de Favoritos */}
             {showConfirmModal && (
-              <div className="absolute inset-0 z-[100] flex items-center justify-center p-6 bg-[#0a1f1e]/40 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-white rounded-[2rem] p-8 shadow-2xl border-2 border-[#3aaba5]/20 max-w-sm w-full animate-in zoom-in-95 duration-200 text-center">
-                  <div className="w-16 h-16 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-teal-100">
+              <div className="absolute inset-0 z-[100] flex items-center justify-center p-4 bg-[#0a1f1e]/40 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="bg-white rounded-2xl p-5 shadow-2xl border-2 border-[#3aaba5]/20 max-w-[280px] sm:max-w-xs w-full animate-in zoom-in-95 duration-200 text-center">
+                  <div className="w-11 h-11 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-2.5 border-2 border-teal-100">
                     <ClinicFavoriteIcon filled />
                   </div>
-                  <h3 className="text-[#2d9b96] font-black text-xl mb-2 italic">{language === 'en' ? 'Save as favorite?' : language === 'pt' ? 'Salvar como favorita?' : '¿Guardar favorita?'}</h3>
-                  <p className="text-gray-500 text-xs font-bold mb-6 leading-relaxed">
+                  <h3 className="text-[#2d9b96] font-black text-base mb-1 italic">{language === 'en' ? 'Save as favorite?' : language === 'pt' ? 'Salvar como favorita?' : '¿Guardar favorita?'}</h3>
+                  <p className="text-gray-500 text-[11px] font-bold mb-4 leading-snug">
                     {language === 'en' ? 'Do you want to link this clinic to all your pets or just the current one?' : language === 'pt' ? 'Deseja vincular esta clínica a todos os seus pets ou apenas ao atual?' : '¿Quieres vincular esta clínica a todas tus mascotas o solo a la actual?'}
                   </p>
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2">
                     <button 
                       onClick={() => saveFavorite(true)}
-                      className="w-full py-3 bg-[#2d9b96] text-white font-black rounded-xl text-xs uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-[#2d9b96]/20"
+                      className="w-full py-2.5 bg-[#2d9b96] text-white font-black rounded-xl text-[11px] uppercase tracking-wider hover:scale-[1.02] active:scale-95 transition-all shadow-md shadow-[#2d9b96]/20"
                     >
                       {language === 'en' ? 'All my pets' : language === 'pt' ? 'Todos os meus pets' : 'Todas mis mascotas'}
                     </button>
                     <button 
                       onClick={() => saveFavorite(false)}
-                      className="w-full py-3 bg-white border-2 border-teal-100 text-[#2d9b96] font-black rounded-xl text-xs uppercase tracking-widest hover:bg-teal-50 active:scale-95 transition-all"
+                      className="w-full py-2 bg-white border-2 border-teal-100 text-[#2d9b96] font-black rounded-xl text-[11px] uppercase tracking-wider hover:bg-teal-50 active:scale-95 transition-all"
                     >
                       {language === 'en' ? `Only ${activePet?.nombre || 'this pet'}` : language === 'pt' ? `Apenas ${activePet?.nombre || 'este pet'}` : `Solo ${activePet?.nombre || "esta mascota"}`}
                     </button>
                     <button 
                       onClick={() => { setShowConfirmModal(false); setPendingPlace(null); }}
-                      className="mt-2 text-gray-400 font-bold text-[10px] uppercase hover:text-gray-600 transition-colors"
+                      className="mt-1 text-gray-400 font-bold text-[10px] uppercase hover:text-gray-600 transition-colors"
                     >
                       {t('profile_cancel')}
                     </button>

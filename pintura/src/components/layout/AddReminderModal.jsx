@@ -96,7 +96,7 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
       });
       const { url } = await res.json();
       
-      const popup = window.open(url, 'GoogleAuth', 'width=500,height=600');
+      window.open(url, 'GoogleAuth', 'width=500,height=600');
 
       const markLinked = () => {
         setIsGoogleLinked(true);
@@ -107,7 +107,6 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
         } catch (e) {}
         setIsLinkingModalOpen(false);
         setFormData(prev => ({ ...prev, syncGoogle: true }));
-        try { popup?.close(); } catch (e) {}
       };
 
       // Sondeo activo (polling): detecta la vinculación en PostgreSQL sin depender del postMessage

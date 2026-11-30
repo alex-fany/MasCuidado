@@ -1,5 +1,6 @@
 import CustomIcon from '../common/CustomIcon';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { nextPetReminder } from '../../utils/petBubble';
 import InfoBubble from './InfoBubble';
 import PetDisplay from './PetDisplay';
 import { CloseIcon, CheckIcon } from '../common/Icons';
@@ -11,6 +12,11 @@ import PetRecordPDF from '../layout/PetRecordPDF';
 
 export default function HomeView({ activePet, reminders, onPetUpdated }) {
   const { t, language } = useSettings();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [isCartillaOpen, setIsCartillaOpen] = useState(false);
   const [isRemindersModalOpen, setIsRemindersModalOpen] = useState(false);
   const [isEditCartillaOpen, setIsEditCartillaOpen] = useState(false);
@@ -88,16 +94,7 @@ export default function HomeView({ activePet, reminders, onPetUpdated }) {
     return [...dbReminders, ...vaccineReinforcements].sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora));
   }, [reminders, activePet, t]);
 
-  const todaysReminder = useMemo(() => {
-    const today = new Date();
-    // Comparación segura ignorando horas
-    return allEvents.filter(e => {
-      const eDate = new Date(e.fechaHora);
-      const userTimezoneOffset = eDate.getTimezoneOffset() * 60000;
-      const correctedDate = new Date(eDate.getTime() + userTimezoneOffset);
-      return correctedDate.toDateString() === today.toDateString();
-    })[0] || null;
-  }, [allEvents]);
+  const nearestReminder = useMemo(() => nextPetReminder(allEvents, activePet?.id, now), [allEvents, activePet?.id, now]);
 
   const upcomingReminders = useMemo(() => {
     const now = new Date();
@@ -149,10 +146,11 @@ export default function HomeView({ activePet, reminders, onPetUpdated }) {
   };
 
   return (
-    <div className="flex-1 w-full flex flex-col items-center justify-center relative overflow-y-auto custom-scrollbar no-scrollbar px-2 sm:px-4 py-2 sm:py-6">
-      <main className="w-full max-w-2xl flex-1 flex flex-col items-center justify-center my-auto">
+    <div className="flex-1 min-h-0 w-full flex flex-col items-center relative overflow-y-auto overscroll-y-contain touch-pan-y custom-scrollbar no-scrollbar px-2 sm:px-4 pt-8 sm:pt-10 pb-8 sm:pb-10">
+      {/* El contenido conserva su altura: en pantallas bajas se desplaza sin recortar la etiqueta del globo. */}
+      <main className="w-full max-w-2xl shrink-0 flex flex-col items-center justify-center my-auto">
         <div className="w-full flex justify-center shrink-0">
-          <InfoBubble activeReminder={todaysReminder} activePet={activePet} />
+          <InfoBubble key={activePet.id} activeReminder={nearestReminder} activePet={activePet} now={now} />
         </div>
 
         <div className="w-full flex flex-col items-center justify-center -mt-2 sm:-mt-4 md:-mt-6 shrink-0">
