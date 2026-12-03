@@ -47,7 +47,7 @@ export function LegalAcceptance({ checked, onChange, error, disabled = false }) 
   const { language } = useSettings();
   const text = legalContent(language);
   const [document, setDocument] = useState(null);
-  return <div data-tour-anchor="registration-acceptance" className="space-y-2 text-xs text-[var(--brand-text)]">
+  return <div className="space-y-2 text-xs text-[var(--brand-text)]">
     <label className="flex items-start gap-3 leading-relaxed cursor-pointer">
       <input type="checkbox" name="acceptedPolicies" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)} aria-invalid={Boolean(error)} aria-describedby={error ? 'legal-acceptance-error' : undefined} className="mt-1 shrink-0 accent-[var(--brand-primary)] w-4 h-4" />
       <span>{text.intro}</span>

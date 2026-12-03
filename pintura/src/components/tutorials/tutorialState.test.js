@@ -14,6 +14,10 @@ test('las herramientas de mascota solo se presentan después de desbloquearlas',
   }
   assert.equal(screenTutorial('profile', false), 'profile');
   assert.equal(screenTutorial('inexistente', true), null);
+  for (const screen of ['login', 'register']) {
+    assert.equal(screenTutorial(screen, false), null);
+    assert.equal(detailedSteps[screen], undefined);
+  }
 });
 
 test('los recorridos detallados tienen anclas explícitas y textos completos', () => {
@@ -59,7 +63,7 @@ test('cada sección y formulario activa su propio recorrido', () => {
 
 test('los nuevos recorridos de cuentas están permitidos por el backend sin admitir IDs arbitrarios', () => {
   const { tutorialIds } = createRequire(import.meta.url)('../../../../ladrillo/src/controllers/tutorialController.js');
-  for (const key of Object.keys(detailedSteps).filter(key => !['login', 'register'].includes(key))) {
+  for (const key of Object.keys(detailedSteps)) {
     assert.ok(tutorialIds.has(key), `Falta permitir ${key} en el backend`);
     assert.ok(key.length <= 30);
   }

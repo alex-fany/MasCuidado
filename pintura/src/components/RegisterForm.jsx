@@ -149,7 +149,7 @@ export default function RegisterForm({onLoginClick}) {
           </div>
         )}
 
-        <div data-tour-anchor="registration-fields" className="space-y-2.5 sm:space-y-3">
+        <div className="space-y-2.5 sm:space-y-3">
           <Input
             label={t('form_name')}
             placeholder={t('ph_name')}

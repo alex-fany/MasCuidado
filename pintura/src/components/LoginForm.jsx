@@ -188,7 +188,7 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
           </div>
         )}
 
-        <div data-tour-anchor="login-fields" className="space-y-2 sm:space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           <Input
             label={t('form_email')}
             type="email"

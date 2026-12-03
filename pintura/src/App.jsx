@@ -296,7 +296,6 @@ export default function App() {
                     <div className="w-full flex justify-center lg:justify-end">
                         <Card className="w-full max-w-[450px] shadow-2xl backdrop-blur-xl border border-[var(--brand-border-strong)]">
                             <div className="p-1">
-                                {["login", "register"].includes(page) && <GuidedTutorials guestPage={page} loading={false} />}
                                 {page === "login" && securityNotice && <p role="status" className="mb-4 p-3 rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] text-sm font-bold">{securityMessages(language)[securityNotice]}</p>}
                                 {page === "login" && <LoginForm onRegisterClick={() => setPage("register")} onForgotClick={() => setPage("forgot")} onLoginSuccess={handleLoginSuccess} />}
                                 {page === "register" && <RegisterForm onLoginClick={() => setPage("login")} />}

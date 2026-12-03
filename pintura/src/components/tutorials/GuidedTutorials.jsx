@@ -6,7 +6,7 @@ import { screenTutorial, windowTutorial } from './tutorialState';
 
 const visible = element => element && element.getClientRects().length > 0;
 
-export default function GuidedTutorials({ userId, view, hasPets, loading, guestPage }) {
+export default function GuidedTutorials({ userId, view, hasPets, loading }) {
   const { language } = useSettings();
   const [tour, setTour] = useState(null);
   const seen = useRef(null);
@@ -17,13 +17,9 @@ export default function GuidedTutorials({ userId, view, hasPets, loading, guestP
   const offset = language === 'en' ? 2 : language === 'pt' ? 4 : 0;
 
   useEffect(() => {
-    if ((!userId && !['login', 'register'].includes(guestPage)) || loading) return;
+    if (!userId || loading) return;
     const abort = new AbortController();
-    if (!userId) {
-      // Antes del registro no existe una cuenta: solo se recuerda la explicación en esta sesión del navegador.
-      try { const saved = JSON.parse(sessionStorage.getItem('masCuidado_guest_tutorials') || '[]'); seen.current = new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []); }
-      catch { seen.current = new Set(); }
-    } else fetch('/api/tutorials', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, signal: abort.signal })
+    fetch('/api/tutorials', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, signal: abort.signal })
       .then(async response => {
         if (!response.ok) throw new Error('progreso');
         const data = await response.json();
@@ -39,7 +35,7 @@ export default function GuidedTutorials({ userId, view, hasPets, loading, guestP
       const modal = windows.at(-1);
       const name = modal?.dataset.tourWindow;
       const section = modal?.dataset.tourSection;
-      let key = modal ? windowTutorial(name, section) : guestPage || screenTutorial(view, hasPets);
+      let key = modal ? windowTutorial(name, section) : screenTutorial(view, hasPets);
       if (!modal && view === 'home' && !seen.current.has('welcome')) key = 'welcome';
       // Los diálogos nativos ocupan la capa superior: no se superpone un recorrido detrás de ellos.
       if (document.querySelector('dialog[open]') || modal?.getAttribute('aria-busy') === 'true') key = null;
@@ -97,7 +93,7 @@ export default function GuidedTutorials({ userId, view, hasPets, loading, guestP
       setTour({ key, steps });
     }, 200);
     return () => { abort.abort(); window.clearInterval(timer); };
-  }, [userId, view, hasPets, loading, offset, guestPage]);
+  }, [userId, view, hasPets, loading, offset]);
 
   const warning = language === 'en' ? 'Tutorial progress could not be synchronized. Use Help → Replay tutorials to try again.' : language === 'pt' ? 'Não foi possível sincronizar os tutoriais. Use Ajuda → Repetir tutoriais para tentar novamente.' : 'No se pudo sincronizar el progreso de los tutoriales. Usa Ayuda → Repetir tutoriales para volver a intentarlo.';
   const banner = notice && (
@@ -133,9 +129,7 @@ export default function GuidedTutorials({ userId, view, hasPets, loading, guestP
       if (event.type !== EVENTS.TOUR_END || ![STATUS.FINISHED, STATUS.SKIPPED].includes(event.status)) return;
       if (shown.current && !failed.current) {
         seen.current.add(tour.key);
-        if (!userId) {
-          try { sessionStorage.setItem('masCuidado_guest_tutorials', JSON.stringify([...seen.current])); } catch { /* El acceso a la cuenta no depende del almacenamiento del tutorial. */ }
-        } else fetch(`/api/tutorials/${tour.key}`, { method: 'PUT', headers: {
+        fetch(`/api/tutorials/${tour.key}`, { method: 'PUT', headers: {
           Authorization: `Bearer ${localStorage.getItem('token')}`, 'Content-Type': 'application/json',
         }, body: '{}' }).then(response => { if (!response.ok) setNotice(true); }).catch(() => setNotice(true));
       } else {
