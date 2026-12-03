@@ -1,3 +1,4 @@
+const { hasLegalAcceptance, legalAcceptanceRecord } = require('../services/legalAcceptance');
 const prisma = require('../config/prisma');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -6,7 +7,7 @@ const crypto = require('crypto');
 const { sendVerificationEmail, sendResetEmail } = require('../services/mailService');
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-const JWT_SECRET = process.env.JWT_SECRET || 'mi_clave_secreta_super_segura';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 const getFrontendBaseUrl = () => {
   return (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
@@ -42,6 +43,10 @@ exports.register = async (req, res) => {
       return res.status(400).json({ error: "La contraseña debe tener al menos 6 caracteres", field: "password" });
     }
 
+    if (!hasLegalAcceptance(req.body)) {
+      return res.status(400).json({ error: 'Debes aceptar la política de privacidad y las condiciones vigentes.', code: 'LEGAL_ACCEPTANCE_REQUIRED', field: 'acceptedPolicies' });
+    }
+
     const userExist = await prisma.Usuario.findUnique({ where: { correo: email.trim().toLowerCase() } });
     if (userExist) {
       return res.status(400).json({ error: "Este correo ya está registrado", field: "email" });
@@ -58,6 +63,7 @@ exports.register = async (req, res) => {
         password: hashedPassword,
         emailVerificado: false,
         verification_token: verificationToken,
+        legalAcceptances: { create: legalAcceptanceRecord() },
         verification_token_exp: verificationExp
       }
     });
@@ -123,7 +129,7 @@ exports.login = async (req, res) => {
         field: "email"
       });
     }
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ id: user.id, sv: user.sessionVersion || 0 }, JWT_SECRET, { expiresIn: '24h' });
 
     res.json({
       message: "Login exitoso",
@@ -164,11 +170,15 @@ exports.googleLogin = async (req, res) => {
     });
 
     if (!user) {
+      if (!hasLegalAcceptance(req.body)) {
+        return res.status(428).json({ code: 'LEGAL_ACCEPTANCE_REQUIRED' });
+      }
       user = await prisma.Usuario.create({
         data: {
           nombreCompleto: name,
           correo: email,
           googleId: googleId,
+          legalAcceptances: { create: legalAcceptanceRecord() },
           emailVerificado: true // Google ya valida el email
         }
       });
@@ -188,7 +198,7 @@ exports.googleLogin = async (req, res) => {
       return res.status(403).json({ error: "Esta cuenta se encuentra desactivada" });
     }
 
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ id: user.id, sv: user.sessionVersion || 0 }, JWT_SECRET, { expiresIn: '24h' });
 
     res.json({
       message: "Login con Google exitoso",
@@ -348,8 +358,12 @@ exports.resetPassword = async (req, res) => {
   try {
     const { token, newPassword } = req.body;
 
-    if (!token || !newPassword) {
+    if (typeof token !== 'string' || !/^[a-f0-9]{64}$/i.test(token) || typeof newPassword !== 'string' || !newPassword) {
       return res.status(400).json({ error: "Datos incompletos" });
+    }
+
+    if (newPassword.length < 6 || Buffer.byteLength(newPassword, 'utf8') > 72 || newPassword.includes('\0')) {
+      return res.status(400).json({ error: "La contraseña debe tener al menos 6 caracteres y no exceder el tamaño permitido", field: 'password' });
     }
 
     const user = await prisma.Usuario.findFirst({
@@ -368,14 +382,18 @@ exports.resetPassword = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    await prisma.Usuario.update({
-      where: { id: user.id },
+    // El token debe seguir vigente al escribir; otro cambio puede haberlo invalidado.
+    const updated = await prisma.Usuario.updateMany({
+      where: { id: user.id, reset_token: token, reset_token_exp: { gt: new Date() } },
       data: {
         password: hashedPassword,
         reset_token: null,
-        reset_token_exp: null
+        reset_token_exp: null,
+        sessionVersion: { increment: 1 }
       }
     });
+
+    if (updated.count !== 1) return res.status(400).json({ error: 'Token inválido o utilizado' });
 
     res.json({
       message: "Contraseña actualizada correctamente"

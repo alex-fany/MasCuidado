@@ -26,7 +26,7 @@ export default function AvatarSelector({ currentAvatar, currentColor, onSelect, 
   };
 
   return (
-    <div className="fixed inset-0 z-[12000] flex items-center justify-center p-4 bg-[var(--brand-backdrop)] backdrop-blur-xl animate-in fade-in duration-200">
+    <div data-tour-window="avatar" className="fixed inset-0 z-[12000] flex items-center justify-center p-4 bg-[var(--brand-backdrop)] backdrop-blur-xl animate-in fade-in duration-200">
       <div className="absolute inset-0" onClick={() => { if (!saving) onClose(); }}></div>
       <div className="relative w-full max-w-2xl bg-[var(--brand-modal-bg)] rounded-[3rem] border-4 border-[var(--brand-border-strong)] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300 max-h-[85vh]">
         <header className="p-6 border-b border-[var(--brand-primary)]/10 bg-[var(--brand-surface-muted)] flex justify-between items-center shrink-0 text-left">
@@ -41,7 +41,7 @@ export default function AvatarSelector({ currentAvatar, currentColor, onSelect, 
 
         <div className="flex-1 p-8 overflow-y-auto custom-scrollbar space-y-10 text-left">
           {/* Sección de Colores */}
-          <div className="space-y-4">
+          <div data-tour-anchor="avatar-colors" className="space-y-4">
             <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--brand-primary)] opacity-70 ml-2">{t('avatar_step1')}</h4>
             <div className="flex flex-wrap gap-4 justify-center">
               {PREMIUM_COLORS.map((color) => (
@@ -59,7 +59,7 @@ export default function AvatarSelector({ currentAvatar, currentColor, onSelect, 
           {/* Sección de Avatares */}
           <div className="space-y-4">
             <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--brand-primary)] opacity-70 ml-2">{t('avatar_step2')}</h4>
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6">
+            <div data-tour-anchor="avatar-designs" className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6">
               {AVATAR_OPTIONS.map((avatar) => (
                 <button
                   key={avatar.id}
@@ -78,7 +78,7 @@ export default function AvatarSelector({ currentAvatar, currentColor, onSelect, 
         </div>
 
         {error && <p role="alert" className="px-6 py-2 text-sm text-[var(--brand-danger)]">{language === 'en' ? 'Could not save your avatar. Please try again.' : language === 'pt' ? 'Não foi possível salvar o avatar. Tente novamente.' : 'No se pudo guardar el avatar. Inténtalo de nuevo.'}</p>}
-        <footer className="p-6 border-t border-[var(--brand-primary)]/10 bg-[var(--brand-surface-muted)] flex gap-4">
+        <footer data-tour-anchor="avatar-save" className="p-6 border-t border-[var(--brand-primary)]/10 bg-[var(--brand-surface-muted)] flex gap-4">
            <button 
              disabled={saving} aria-busy={saving} onClick={handleConfirm}
              className="flex-1 py-4 bg-[var(--brand-primary)] text-[var(--brand-button-text)] font-black rounded-2xl shadow-lg hover:bg-[var(--brand-secondary)] transition-all uppercase tracking-widest text-xs active:scale-95"

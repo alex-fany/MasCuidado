@@ -1,7 +1,9 @@
+import PrivacySection from './settings/sections/PrivacySection';
 import CustomIcon from '../common/CustomIcon';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CloseIcon, LogoutIcon } from '../common/Icons';
+import SecuritySection from './settings/sections/SecuritySection';
 import HelpSection from './settings/sections/HelpSection';
 import ThemeSection from './settings/sections/ThemeSection';
 import LanguageSection from './settings/sections/LanguageSection';
@@ -13,11 +15,13 @@ export default function SettingsModal({ isOpen, onClose, onLogout, pets = [], ac
   const [activeSection, setActiveSection] = useState('main');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [securityBusy, setSecurityBusy] = useState(false);
+  const operationBusy = backupBusy || securityBusy;
 
   if (!isOpen) return null;
 
   const handleClose = () => {
-    if (backupBusy) return;
+    if (operationBusy) return;
     setActiveSection('main');
     setShowLogoutConfirm(false);
     onClose();
@@ -26,14 +30,16 @@ export default function SettingsModal({ isOpen, onClose, onLogout, pets = [], ac
   const settingsItems = [
     { id: 'theme', label: language === 'en' ? "Theme & Style" : language === 'pt' ? "Tema e Estilo" : "Tema y Estilo", icon: <CustomIcon name="ICON-059" />, desc: language === 'en' ? "Customize colors and look" : language === 'pt' ? "Personalize cores e aparência" : "Personaliza colores y aspecto", active: true },
     { id: 'backup', label: language === 'en' ? "Backup" : language === 'pt' ? "Cópia de Segurança" : "Copia de Seguridad", icon: <CustomIcon name="ICON-044" />, desc: language === 'en' ? "Save your pet info" : language === 'pt' ? "Proteja as informações do seu pet" : "Resguarda la info de tu mascota", active: true },
-    { id: 'security', label: language === 'en' ? "Security" : language === 'pt' ? "Segurança" : "Seguridad", icon: <CustomIcon name="ICON-068" />, desc: language === 'en' ? "Change password and access" : language === 'pt' ? "Alterar senha e acessos" : "Cambiar contraseña y accesos", active: false },
+    { id: 'security', label: language === 'en' ? "Security" : language === 'pt' ? "Segurança" : "Seguridad", icon: <CustomIcon name="ICON-068" />, desc: language === 'en' ? "Change password and access" : language === 'pt' ? "Alterar senha e acessos" : "Cambiar contraseña y accesos", active: true },
     { id: 'language', label: language === 'en' ? "Language" : language === 'pt' ? "Idioma" : "Idioma", icon: <CustomIcon name="ICON-069" />, desc: language === 'en' ? "Regional preferences" : language === 'pt' ? "Preferências regionais" : "Preferencias regionales", active: true },
-    { id: 'privacy', label: language === 'en' ? "Privacy" : language === 'pt' ? "Privacidade" : "Privacidad", icon: <CustomIcon name="ICON-047" />, desc: language === 'en' ? "Control shared data" : language === 'pt' ? "Controle de dados compartilhados" : "Control de datos compartidos", active: false },
+    { id: 'privacy', label: language === 'en' ? "Privacy" : language === 'pt' ? "Privacidade" : "Privacidad", icon: <CustomIcon name="ICON-047" />, desc: language === 'en' ? "Policies and terms" : language === 'pt' ? "Políticas e condições" : "Políticas y condiciones", active: true },
     { id: 'help', label: language === 'en' ? "Help" : language === 'pt' ? "Ajuda" : "Ayuda", icon: <CustomIcon name="ICON-070" />, desc: language === 'en' ? "FAQ and support" : language === 'pt' ? "Perguntas frequentes e suporte" : "Preguntas frecuentes y soporte", active: true },
   ];
 
   const getHeaderInfo = () => {
     switch (activeSection) {
+      case 'privacy': return { title: language === 'en' ? 'Privacy' : language === 'pt' ? 'Privacidade' : 'Privacidad', subtitle: language === 'en' ? 'Policies and terms' : language === 'pt' ? 'Políticas e condições' : 'Políticas y condiciones' };
+      case 'security': return { title: language === 'en' ? 'Security' : language === 'pt' ? 'Segurança' : 'Seguridad', subtitle: language === 'en' ? 'Account access' : language === 'pt' ? 'Acesso à conta' : 'Acceso a tu cuenta' };
       case 'help': return { title: language === 'en' ? 'Help' : language === 'pt' ? 'Ajuda' : 'Ayuda', subtitle: '+Cuidado' };
       case 'backup': return { title: language === 'en' ? "Backup" : language === 'pt' ? "Cópia de Segurança" : "Copia de Seguridad", subtitle: language === 'en' ? "Independent copies" : language === 'pt' ? "Cópias independentes" : "Copias independientes" };
       case 'theme': return { title: language === 'en' ? "Theme & Style" : language === 'pt' ? "Tema e Estilo" : "Tema y Estilo", subtitle: language === 'en' ? "Visual Customization" : language === 'pt' ? "Personalização Visual" : "Personalización Visual" };
@@ -73,9 +79,9 @@ export default function SettingsModal({ isOpen, onClose, onLogout, pets = [], ac
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -10 }}
-                    disabled={backupBusy}
+                    disabled={operationBusy}
                     aria-label={language === 'en' ? 'Back' : language === 'pt' ? 'Voltar' : 'Volver'}
-                    onClick={() => !backupBusy && setActiveSection('main')}
+                    onClick={() => !operationBusy && setActiveSection('main')}
                     className="p-2 -ml-2 hover:bg-[var(--brand-primary)]/10 rounded-xl text-[var(--brand-primary)] transition-colors active:scale-90"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -101,7 +107,7 @@ export default function SettingsModal({ isOpen, onClose, onLogout, pets = [], ac
                 </motion.span>
               </div>
             </div>
-            <button onClick={handleClose} disabled={backupBusy} aria-label={language === 'en' ? 'Close' : language === 'pt' ? 'Fechar' : 'Cerrar'} className="hover:scale-110 active:scale-90 transition-transform duration-200 disabled:opacity-40 disabled:cursor-wait">
+            <button onClick={handleClose} disabled={operationBusy} aria-label={language === 'en' ? 'Close' : language === 'pt' ? 'Fechar' : 'Cerrar'} className="hover:scale-110 active:scale-90 transition-transform duration-200 disabled:opacity-40 disabled:cursor-wait">
               <CloseIcon />
             </button>
           </div>
@@ -146,6 +152,8 @@ export default function SettingsModal({ isOpen, onClose, onLogout, pets = [], ac
                 </motion.div>
               ) : (
                 <div key="detail" className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                  {activeSection === 'privacy' && <PrivacySection />}
+                  {activeSection === 'security' && <SecuritySection onBusyChange={setSecurityBusy} onLogout={onLogout} />}
                   {activeSection === 'help' && <HelpSection onReplay={async () => { await onReplayTutorials?.(); handleClose(); }} />}
                   {activeSection === 'theme' && <ThemeSection />}
                   {activeSection === 'language' && <LanguageSection />}

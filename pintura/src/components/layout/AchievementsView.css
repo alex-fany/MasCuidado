@@ -1,0 +1,89 @@
+/* Las variables se limitan a Logros para conservar los colores de las demás vistas. */
+.achievements-view {
+  --achievement-text: #174c49;
+  --achievement-muted: #426763;
+  --achievement-header: #f2fbf8;
+  --achievement-card: #ffffff;
+  --achievement-locked: #eaf4f0;
+  --achievement-inset: #dfefea;
+  --achievement-border: #b7d9d1;
+  --achievement-track: #c7e2d9;
+  --achievement-highlight: #17675e;
+  --achievement-gold: #805514;
+  --achievement-success: #217368;
+  --achievement-success-text: #ffffff;
+  --achievement-shadow: #276d6433;
+  --achievement-shimmer: #ffffff50;
+  --achievement-bronze-start: #f1d7ba;
+  --achievement-bronze-end: #c6996b;
+  --achievement-silver-start: #e6efee;
+  --achievement-silver-end: #a5bdb9;
+  --achievement-gold-start: #f6e6ae;
+  --achievement-gold-end: #cfad55;
+  --achievement-bronze-text: #79502a;
+  --achievement-silver-text: #46625d;
+  --achievement-gold-text: #795313;
+  --achievement-rank-start: #cae9df;
+  --achievement-rank-end: #71b8aa;
+  color: var(--achievement-text);
+}
+.achievements-view[data-rank='expert'] { --achievement-rank-start: #b5e0e8; --achievement-rank-end: #65a5b8; }
+.achievements-view[data-rank='elite'] { --achievement-rank-start: #b2e2cf; --achievement-rank-end: #51a991; }
+.achievements-view[data-rank='legendary'] { --achievement-rank-start: #f0dfaa; --achievement-rank-end: #c6a14b; }
+
+[data-theme='dark'] .achievements-view {
+  --achievement-text: #e6fcfb;
+  --achievement-muted: #b4cecb;
+  --achievement-header: #0b2726;
+  --achievement-card: #10302e;
+  --achievement-locked: #102523;
+  --achievement-inset: #193e39;
+  --achievement-border: #365f59;
+  --achievement-track: #193b36;
+  --achievement-highlight: #81d8c8;
+  --achievement-gold: #ead08b;
+  --achievement-success: #83d8c5;
+  --achievement-success-text: #102c28;
+  --achievement-shadow: #00000055;
+  --achievement-shimmer: #b0f5df0d;
+  --achievement-bronze-start: #b68e65;
+  --achievement-bronze-end: #72543a;
+  --achievement-silver-start: #a9bfbc;
+  --achievement-silver-end: #607e78;
+  --achievement-gold-start: #dac784;
+  --achievement-gold-end: #917439;
+  --achievement-bronze-text: #e4b98d;
+  --achievement-silver-text: #c2d9d4;
+  --achievement-gold-text: #ead08b;
+  --achievement-rank-start: #5aa999;
+  --achievement-rank-end: #2e6f65;
+}
+[data-theme='dark'] .achievements-view[data-rank='expert'] { --achievement-rank-start: #65a9b6; --achievement-rank-end: #365f7a; }
+[data-theme='dark'] .achievements-view[data-rank='elite'] { --achievement-rank-start: #70c3a5; --achievement-rank-end: #397965; }
+[data-theme='dark'] .achievements-view[data-rank='legendary'] { --achievement-rank-start: #d6be73; --achievement-rank-end: #8d7135; }
+
+[data-theme='glass'] .achievements-view {
+  --achievement-text: #133c37;
+  --achievement-muted: #365d55;
+  --achievement-header: #ffffffcc;
+  --achievement-card: #ffffffb8;
+  --achievement-locked: #e5f3edcc;
+  --achievement-inset: #cee6ddcc;
+  --achievement-border: #8dbeb0;
+  --achievement-track: #b4d5c7;
+  --achievement-highlight: #175e50;
+  --achievement-shadow: #255f4f26;
+  --achievement-rank-start: #d0ebdc;
+  --achievement-rank-end: #7ab5a1;
+}
+[data-theme='glass'] .achievements-view[data-rank='expert'] { --achievement-rank-start: #c8e5e7; --achievement-rank-end: #79b2b5; }
+[data-theme='glass'] .achievements-view[data-rank='elite'] { --achievement-rank-start: #c7e8d4; --achievement-rank-end: #6fb69a; }
+[data-theme='glass'] .achievements-view[data-rank='legendary'] { --achievement-rank-start: #f4e8bd; --achievement-rank-end: #c5ac67; }
+
+.achievements-view .achievement-header { background: var(--achievement-header); }
+.achievements-view .achievement-unlocked { background: var(--achievement-card); border-color: var(--achievement-border); }
+.achievements-view .achievement-locked { background: var(--achievement-locked); border-color: var(--achievement-border); border-style: dashed; }
+.achievements-view [data-tier='bronze'] { --achievement-tier-start: var(--achievement-bronze-start); --achievement-tier-end: var(--achievement-bronze-end); --achievement-tier-text: var(--achievement-bronze-text); }
+.achievements-view [data-tier='silver'] { --achievement-tier-start: var(--achievement-silver-start); --achievement-tier-end: var(--achievement-silver-end); --achievement-tier-text: var(--achievement-silver-text); }
+.achievements-view [data-tier='gold'] { --achievement-tier-start: var(--achievement-gold-start); --achievement-tier-end: var(--achievement-gold-end); --achievement-tier-text: var(--achievement-gold-text); }
+.achievements-view .achievement-medal { background: linear-gradient(135deg, var(--achievement-tier-start), var(--achievement-tier-end)); }

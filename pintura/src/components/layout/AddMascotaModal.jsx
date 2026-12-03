@@ -112,7 +112,7 @@ export default function AddMascotaModal({ isOpen, onClose, onRefreshPets, active
         </h2>
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden text-left">
-          <div className="flex-1 overflow-y-auto pr-4 custom-scrollbar space-y-5 pb-6">
+          <div data-tour-anchor="pet-registration-fields" className="flex-1 overflow-y-auto pr-4 custom-scrollbar space-y-5 pb-6">
             {error && (
               <div className="p-4 bg-[var(--brand-danger-muted)] text-[var(--brand-danger)] rounded-2xl text-[11px] font-black border-2 border-[var(--brand-danger)]/10 animate-bounce">{"\n                "}<CustomIcon name="ICON-033" />{" ERROR: "}{error}
               </div>

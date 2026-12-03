@@ -50,3 +50,13 @@ test('no presenta fallos de almacenamiento como éxitos', async () => {
     assert.ok(!res.value.error.includes('secreto'));
   }
 });
+
+test('los nuevos recorridos se guardan en la cuenta autenticada', async () => {
+  const { request } = setup();
+  for (const id of ['security', 'security-password', 'privacy', 'help', 'avatar', 'reminder', 'reminder-edit', 'google-link', 'backup-export', 'backup-import', 'backup-preview', 'nutrition-buy', 'map-clinic', 'map-favorite']) {
+    const result = await request('complete', 'ana', id);
+    assert.equal(result.code, 200);
+    assert.equal(result.value.seen, id);
+  }
+  assert.deepEqual((await request('get', 'bea')).value.seen, []);
+});

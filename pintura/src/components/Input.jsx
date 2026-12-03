@@ -21,6 +21,7 @@ export default function Input({
   step,
   max,
   minLength,
+  autoComplete,
 }) {
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -67,6 +68,7 @@ export default function Input({
           onInvalid={event => setNativeError(event.currentTarget.validationMessage || validationMessage('invalid', language))}
           required={required}
           disabled={disabled}
+          autoComplete={autoComplete}
           maxLength={maxLength}
           minLength={minLength}
           max={max}

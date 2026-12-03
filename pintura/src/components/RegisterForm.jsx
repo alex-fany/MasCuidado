@@ -1,3 +1,5 @@
+import { LegalAcceptance } from './legal/LegalPolicies';
+import { LEGAL_VERSION, hasLegalAcceptance } from '../constants/legalContent';
 import CustomIcon from './common/CustomIcon';
 import { validateAuthFields, serverFieldErrors } from '../utils/formValidation';
 import { useState } from "react"
@@ -7,6 +9,8 @@ import { useSettings } from "../context/SettingsContext"
 
 export default function RegisterForm({onLoginClick}) {
   const { t, language } = useSettings();
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+  const [acceptanceError, setAcceptanceError] = useState(false);
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -27,7 +31,10 @@ export default function RegisterForm({onLoginClick}) {
     e.preventDefault()
     setError("")
 
-    if (!validateClient()) return;
+    const fieldsValid = validateClient();
+    const accepted = hasLegalAcceptance(acceptedPolicies, LEGAL_VERSION);
+    setAcceptanceError(!accepted);
+    if (!fieldsValid || !accepted) return;
 
     setIsLoading(true)
 
@@ -35,11 +42,12 @@ export default function RegisterForm({onLoginClick}) {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), password })
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password, acceptedPolicies, legalVersion: LEGAL_VERSION })
       })
 
       const data = await res.json()
       if (!res.ok) {
+        if (data.field === 'acceptedPolicies') { setAcceptanceError(true); return; }
         setFieldErrors(serverFieldErrors(data, ["name","email","password"]));
         if (data.error?.includes("registrado")) throw new Error(t('err_email_taken') || "El correo ya está registrado");
         if (data.error?.includes("campos")) throw new Error(t('err_required_fields') || "Todos los campos son obligatorios");
@@ -141,7 +149,7 @@ export default function RegisterForm({onLoginClick}) {
           </div>
         )}
 
-        <div className="space-y-2.5 sm:space-y-3">
+        <div data-tour-anchor="registration-fields" className="space-y-2.5 sm:space-y-3">
           <Input
             label={t('form_name')}
             placeholder={t('ph_name')}
@@ -184,6 +192,8 @@ export default function RegisterForm({onLoginClick}) {
             error={fieldErrors.password}
           />
         </div>
+
+        <LegalAcceptance checked={acceptedPolicies} disabled={isLoading} error={acceptanceError} onChange={value => { setAcceptedPolicies(value); setAcceptanceError(false); }} />
 
         <div className="space-y-3 mt-1">
           <Button type="submit" loading={isLoading} className="text-sm py-3 shadow-lg shadow-[var(--brand-primary)]/20">

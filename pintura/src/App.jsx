@@ -1,3 +1,4 @@
+import { securityMessages } from './constants/securityMessages';
 import GuidedTutorials from './components/tutorials/GuidedTutorials';
 import CustomIcon from './components/common/CustomIcon';
 import { useState, useEffect, useCallback } from "react"
@@ -32,8 +33,14 @@ import {
 import { useSettings } from "./context/SettingsContext"
 
 export default function App() {
-  const { t } = useSettings();
+  const { t, language } = useSettings();
   const [tutorialRevision, setTutorialRevision] = useState(0);
+  const [securityNotice, setSecurityNotice] = useState(null);
+  useEffect(() => {
+    if (!securityNotice) return;
+    const timer = window.setTimeout(() => setSecurityNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [securityNotice]);
   const [page, setPage] = useState("login")
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(null)
@@ -144,18 +151,46 @@ export default function App() {
     }
   }, []);
   const handleLoginSuccess = (userData) => {
+    setSecurityNotice(null);
     const savedToken = localStorage.getItem("token");
     setUser(userData); setToken(savedToken); setPage("dashboard");
     setIsConfigModalOpen(false); setCurrentView("home");
     fetchPets(savedToken); fetchReminders(savedToken);
   }
 
-  const handleLogout = () => {
+  const handleLogout = useCallback((securityCode = null) => {
+    setSecurityNotice(['PASSWORD_CHANGED', 'SESSIONS_REVOKED', 'SESSION_REQUIRED'].includes(securityCode) ? securityCode : null);
     localStorage.removeItem("token"); localStorage.removeItem("user");
     setUser(null); setToken(null); setPets([]); setReminders([]);
     setIsConfigModalOpen(false); setIsAddMascotaOpen(false);
     setPage("login"); setCurrentView("home"); setActivePetId(null);
-  }
+  }, []);
+
+  useEffect(() => {
+    if (page !== 'dashboard' || !token) return;
+    const controller = new AbortController();
+    let checking = false;
+    const checkSession = async () => {
+      if (checking || document.visibilityState !== 'visible') return;
+      checking = true;
+      try {
+        const response = await fetch('/api/users/me/security', {
+          signal: controller.signal, cache: 'no-store', headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!controller.signal.aborted && response.status === 401 && localStorage.getItem('token') === token) handleLogout('SESSION_REQUIRED');
+      } catch { /* Una interrupción de red no equivale a una sesión revocada. */ }
+      finally { checking = false; }
+    };
+    checkSession();
+    const timer = window.setInterval(checkSession, 60000);
+    window.addEventListener('focus', checkSession);
+    document.addEventListener('visibilitychange', checkSession);
+    return () => {
+      controller.abort(); window.clearInterval(timer);
+      window.removeEventListener('focus', checkSession);
+      document.removeEventListener('visibilitychange', checkSession);
+    };
+  }, [page, token, handleLogout]);
 
   const handleEditPetGlobal = (pet) => {
     setPetToEdit(pet);
@@ -261,6 +296,8 @@ export default function App() {
                     <div className="w-full flex justify-center lg:justify-end">
                         <Card className="w-full max-w-[450px] shadow-2xl backdrop-blur-xl border border-[var(--brand-border-strong)]">
                             <div className="p-1">
+                                {["login", "register"].includes(page) && <GuidedTutorials guestPage={page} loading={false} />}
+                                {page === "login" && securityNotice && <p role="status" className="mb-4 p-3 rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] text-sm font-bold">{securityMessages(language)[securityNotice]}</p>}
                                 {page === "login" && <LoginForm onRegisterClick={() => setPage("register")} onForgotClick={() => setPage("forgot")} onLoginSuccess={handleLoginSuccess} />}
                                 {page === "register" && <RegisterForm onLoginClick={() => setPage("login")} />}
                                 {page === "forgot" && <ForgotPasswordForm onLoginClick={() => setPage("login")} />}

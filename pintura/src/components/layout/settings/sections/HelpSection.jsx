@@ -11,7 +11,7 @@ export default function HelpSection({ onReplay }) {
     : language === 'pt'
       ? ['Tutoriais guiados', 'Cada tutorial aparece na primeira vez que a tela ou ferramenta fica disponível.', 'Repetir tutoriais', 'Os tutoriais aparecerão novamente ao abrir cada tela. O progresso é salvo na sua conta entre dispositivos.']
       : ['Tutoriales guiados', 'Cada tutorial aparece la primera vez que su pantalla o herramienta está disponible.', 'Repetir tutoriales', 'Volverán a aparecer conforme abras cada pantalla. El progreso se guarda en tu cuenta y se conserva entre dispositivos.'];
-  return <SectionWrapper><section className="space-y-4 py-3 text-[var(--brand-text)]">
+  return <SectionWrapper><section data-tour-anchor="help-tutorials" className="space-y-4 py-3 text-[var(--brand-text)]">
     <h3 className="font-black text-[var(--brand-primary)]">{text[0]}</h3>
     <p className="text-sm leading-relaxed">{text[1]}</p>
     <button type="button" disabled={busy} onClick={async () => {

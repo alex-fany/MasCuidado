@@ -10,6 +10,7 @@ function harness(user = null) {
   const context = {
     exports: handlers, process: { env: { JWT_SECRET: 'synthetic-test-only' } }, console: { error() {}, log() {} },
     require(name) {
+      if (name === '../services/legalAcceptance') return require('../src/services/legalAcceptance');
       if (name === '../config/prisma') return { Usuario: { findUnique: async query => { calls.push(query); return user; }, create: async () => { throw new Error('No se permite crear datos en esta prueba'); } } };
       if (name === 'bcryptjs') return { compare: async value => value === 'correcta' };
       if (name === 'jsonwebtoken') return { sign: () => 'synthetic-session' };
@@ -63,7 +64,7 @@ test('los campos mal tipados se rechazan sin consultar la base de datos', async 
 
 test('el registro comprueba duplicados con el mismo correo normalizado que guardaría', async () => {
   const h = harness({ id: 'synthetic-existing' });
-  await h.handlers.register({ body: { name: ' Demo ', email: ' DEMO@example.test ', password: 'correcta' } }, h.response);
+  await h.handlers.register({ body: { name: ' Demo ', email: ' DEMO@example.test ', password: 'correcta', acceptedPolicies: true, legalVersion: '2026-12-03' } }, h.response);
   assert.equal(h.response.statusCode, 400);
   assert.equal(h.response.body.field, 'email');
   assert.equal(h.calls[0].where.correo, 'demo@example.test');

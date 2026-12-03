@@ -12,22 +12,22 @@ export const introductorySteps = {
     [
       "settings",
       "Configuración y ayuda",
-      "Aquí puedes cambiar el aspecto, importar mascotas y repetir los tutoriales desde Ayuda.",
+      "Cambia tema e idioma, transfiere mascotas con respaldos, administra Seguridad y consulta Privacidad. En Ayuda puedes repetir los tutoriales.",
       "Settings and help",
-      "Change the appearance, import pets and replay tutorials from Help.",
+      "Change theme and language, transfer pets with backups, manage Security and read Privacy. Replay tutorials from Help.",
       "Configurações e ajuda",
-      "Altere a aparência, importe pets e repita os tutoriais em Ajuda."
+      "Altere tema e idioma, transfira pets com backups, gerencie Segurança e consulte Privacidade. Repita tutoriais em Ajuda."
     ]
   ],
   "home": [
     [
       "record",
       "Cartilla médica",
-      "Pulsa la imagen de tu mascota para consultar su cartilla y vacunas. Calendario y Mapa también se habilitan al tener una mascota; el mapa depende de su configuración externa.",
+      "Pulsa la imagen de tu mascota para consultar su cartilla y vacunas. Calendario y Mapa también se habilitan al tener una mascota: agenda cuidados y busca clínicas cercanas.",
       "Medical record",
-      "Select your pet’s image to view its record and vaccines. Calendar and Map also unlock with a pet; Map requires external configuration.",
+      "Select your pet’s image to view its record and vaccines. Calendar and Map also unlock with a pet: schedule care and find nearby clinics.",
       "Carteira de saúde",
-      "Selecione a imagem do pet para consultar a carteira e as vacinas. Calendário e Mapa também são liberados; o mapa depende de configuração externa."
+      "Selecione a imagem do pet para consultar a carteira e as vacinas. Calendário e Mapa também são liberados: agende cuidados e encontre clínicas próximas."
     ],
     [
       "nutrition",
@@ -159,11 +159,11 @@ export const viewMessages = {
   ],
   "map": [
     "Mapa de veterinarias",
-    "Este módulo depende de Google Maps y de su configuración. Si no está disponible, puedes seguir utilizando las demás funciones.",
+    "Busca clínicas con Google Maps. Autoriza la ubicación para encontrar servicios cercanos; los marcadores permiten consultar una clínica y guardarla como favorita.",
     "Veterinary map",
-    "This module depends on Google Maps configuration. Other features remain available if the map is unavailable.",
+    "Find clinics with Google Maps. Allow location to find nearby services; select a marker to view and save a clinic.",
     "Mapa de veterinárias",
-    "Este módulo depende da configuração do Google Maps. As outras funções continuam disponíveis se o mapa estiver indisponível."
+    "Encontre clínicas com Google Maps. Permita a localização para buscar serviços próximos; selecione um marcador para consultar e salvar uma clínica."
   ]
 };
 
@@ -212,11 +212,11 @@ export const detailedSteps = {
       "anchor": "nav-map",
       "message": [
         "Mapa",
-        "Este acceso está reservado al mapa de veterinarias. Se habilita al tener una mascota, pero su integración externa sigue pendiente.",
+        "Busca clínicas cercanas o en otra zona y guarda una favorita para tus mascotas. Se habilita al registrar una mascota.",
         "Map",
-        "This opens the veterinary map. It unlocks with a pet, but its external integration remains pending.",
+        "Find clinics nearby or in another area and save a favorite for your pets. This screen unlocks with a pet.",
         "Mapa",
-        "Este acesso abre o mapa de veterinárias. É liberado com um pet, mas a integração externa ainda está pendente."
+        "Encontre clínicas próximas ou em outra região e salve uma favorita. Esta tela é liberada ao cadastrar um pet."
       ]
     },
     {
@@ -297,11 +297,11 @@ export const detailedSteps = {
       "anchor": "settings-panel",
       "message": [
         "Configuración",
-        "En este modal puedes cambiar el tema y el idioma, utilizar Copia de seguridad y entrar a Ayuda para repetir los tutoriales. Las opciones atenuadas todavía no están disponibles.",
+        "En este modal puedes cambiar el tema y el idioma, utilizar Copia de seguridad y entrar a Ayuda para repetir los tutoriales. Seguridad permite cambiar tu contraseña y cerrar sesiones; Privacidad reúne las políticas y condiciones.",
         "Settings",
-        "Change theme and language, use Backup or open Help to replay tutorials. Dimmed options are not available yet.",
+        "Change theme and language, use Backup or open Help to replay tutorials. Security manages passwords and sessions; Privacy contains the policies and terms.",
         "Configurações",
-        "Altere tema e idioma, use Backup ou abra Ajuda para repetir tutoriais. As opções esmaecidas ainda não estão disponíveis."
+        "Altere tema e idioma, use Backup ou abra Ajuda para repetir tutoriais. Segurança gerencia senhas e sessões; Privacidade reúne políticas e condições."
       ]
     }
   ],
@@ -557,3 +557,392 @@ export const detailedSteps = {
     }
   ]
 };
+
+// Recorridos de las herramientas actuales; cada uno se muestra al abrir su contexto.
+detailedSteps.add.unshift(...[
+  {
+    "anchor": "pet-registration-fields",
+    "message": [
+      "Datos de la mascota",
+      "Puedes añadir una fotografía y completar nombre, especie, sexo, edad y color. Selecciona la especie correcta, incluido Pez si corresponde. Los mensajes de validación indican qué campo debes corregir.",
+      "Pet details",
+      "Add a photo and enter name, species, sex, age and color. Choose the correct species, including Fish when applicable. Validation messages identify fields to correct.",
+      "Dados do pet",
+      "Adicione uma foto e informe nome, espécie, sexo, idade e cor. Escolha a espécie correta, incluindo Peixe quando necessário. Os avisos indicam os campos a corrigir."
+    ]
+  }
+]);
+detailedSteps.edit.unshift(...[
+  {
+    "anchor": "pet-edit-fields",
+    "message": [
+      "Actualizar la mascota",
+      "Modifica los campos de esta mascota y su fotografía. Comprueba los mensajes de cada campo. Guardar aplica los cambios a esta mascota; cancelar no los guarda.",
+      "Update the pet",
+      "Edit this pet’s fields and photo. Check field messages. Saving applies changes to this pet; cancel does not save them.",
+      "Atualizar o pet",
+      "Edite os campos e a foto deste pet. Confira os avisos. Salvar aplica as alterações a este pet; cancelar não salva."
+    ]
+  }
+]);
+detailedSteps.medical.unshift(...[
+  {
+    "anchor": "medical-fields",
+    "message": [
+      "Datos médicos y vacunas",
+      "Completa los datos generales y médicos y añade fotografías de la cartilla. En vacunas puedes crear grupos, registrar dosis y fechas de refuerzo. Desliza para ver todas las secciones y revisa los campos antes de guardar.",
+      "Medical details and vaccines",
+      "Complete general and medical details and add record photos. Vaccine groups contain doses and booster dates. Scroll through all sections and check fields before saving.",
+      "Dados médicos e vacinas",
+      "Preencha dados gerais e médicos e adicione fotos da carteira. Os grupos de vacinas contêm doses e datas de reforço. Role todas as seções e confira os campos antes de salvar."
+    ]
+  }
+]);
+Object.assign(detailedSteps, {
+  "security": [
+    {
+      "anchor": "security-account",
+      "message": [
+        "Tu acceso",
+        "Esta tarjeta indica si tu correo está verificado y si tu cuenta usa contraseña, Google o ambos métodos.",
+        "Your access",
+        "This card shows email verification and whether your account uses a password, Google or both.",
+        "Seu acesso",
+        "Este cartão mostra a verificação do e-mail e se a conta usa senha, Google ou ambos."
+      ]
+    },
+    {
+      "anchor": "security-password",
+      "message": [
+        "Contraseña o Google",
+        "Si tienes contraseña local, abre el formulario para cambiarla. Si solo utilizas Google, administra la contraseña desde tu cuenta de Google.",
+        "Password or Google",
+        "Open the password form if you have a local password. Google-only accounts manage their password in Google.",
+        "Senha ou Google",
+        "Abra o formulário se tiver senha local. Contas somente Google gerenciam a senha no Google."
+      ]
+    },
+    {
+      "anchor": "security-sessions",
+      "message": [
+        "Cerrar todas las sesiones",
+        "Esta acción requiere confirmación y cierra los accesos de +Cuidado en tus dispositivos. Después debes iniciar sesión de nuevo; no elimina tu cuenta ni desconecta Google Calendar.",
+        "Sign out everywhere",
+        "Confirmation signs out your +Cuidado sessions across devices. Sign in again afterwards; your account and Google Calendar connection remain.",
+        "Encerrar todas as sessões",
+        "A confirmação encerra os acessos ao +Cuidado nos dispositivos. Entre novamente depois; a conta e a conexão com Google Calendar permanecem."
+      ]
+    }
+  ],
+  "security-password": [
+    {
+      "anchor": "security-password-form",
+      "message": [
+        "Cambiar contraseña",
+        "Escribe la contraseña actual, una nueva de al menos 8 caracteres y repítela. Los errores aparecen junto al campo correspondiente. Guardar cambia la contraseña y cierra todas tus sesiones; Cancelar descarta lo escrito.",
+        "Change password",
+        "Enter your current password, a new one of at least 8 characters and its confirmation. Errors identify the field. Saving changes the password and signs out all sessions; Cancel discards your entries.",
+        "Alterar senha",
+        "Informe a senha atual, uma nova com pelo menos 8 caracteres e a confirmação. Os erros indicam o campo. Salvar altera a senha e encerra todas as sessões; Cancelar descarta os dados."
+      ]
+    }
+  ],
+  "privacy": [
+    {
+      "anchor": "privacy-documents",
+      "message": [
+        "Dos documentos",
+        "Estos botones alternan entre Política de privacidad y Condiciones de servicio. Ambos textos también están disponibles antes de crear una cuenta.",
+        "Two documents",
+        "Switch between Privacy policy and Terms of service here. Both are also available before account creation.",
+        "Dois documentos",
+        "Alterne entre Política de privacidade e Condições de serviço. Ambos também estão disponíveis antes do cadastro."
+      ]
+    },
+    {
+      "anchor": "privacy-content",
+      "message": [
+        "Datos, uso y contacto",
+        "Lee cómo se utilizan tus datos, los proveedores, los respaldos y las condiciones del proyecto escolar. Desplázate para leer todo; el texto incluye el correo de contacto del equipo Triángulo.",
+        "Data, use and contact",
+        "Read about your data, providers, backups and the student project conditions. Scroll through the text, including the Triángulo team contact email.",
+        "Dados, uso e contato",
+        "Leia sobre dados, fornecedores, backups e condições do projeto escolar. Role o texto completo, que inclui o e-mail de contato da equipe Triángulo."
+      ]
+    }
+  ],
+  "help": [
+    {
+      "anchor": "help-tutorials",
+      "message": [
+        "Volver a ver las explicaciones",
+        "Repetir tutoriales restablece el progreso de tu cuenta. Las explicaciones aparecerán conforme abras cada pantalla o herramienta, también en otros dispositivos; no se borran tus mascotas.",
+        "Replay explanations",
+        "Replay tutorials resets your account’s tutorial progress. Explanations appear as you open each screen or tool, including on other devices; pets are not deleted.",
+        "Rever as explicações",
+        "Repetir tutoriais reinicia o progresso da conta. As explicações aparecem ao abrir cada tela ou ferramenta, inclusive em outros dispositivos; os pets não são excluídos."
+      ]
+    }
+  ],
+  "avatar": [
+    {
+      "anchor": "avatar-colors",
+      "message": [
+        "Elige un color",
+        "Selecciona el color de tu avatar. La opción marcada indica tu selección actual.",
+        "Choose a color",
+        "Choose your avatar color. The marked option is your current selection.",
+        "Escolha uma cor",
+        "Escolha a cor do avatar. A opção marcada indica a seleção atual."
+      ]
+    },
+    {
+      "anchor": "avatar-designs",
+      "message": [
+        "Elige un diseño",
+        "Selecciona uno de los íconos para tu perfil. Puedes combinarlo con el color elegido.",
+        "Choose a design",
+        "Select an icon for your profile and combine it with your chosen color.",
+        "Escolha um desenho",
+        "Selecione um ícone para o perfil e combine com a cor escolhida."
+      ]
+    },
+    {
+      "anchor": "avatar-save",
+      "message": [
+        "Guardar tu avatar",
+        "Guarda para aplicar el diseño y color a tu cuenta. Cancelar o cerrar descarta la selección sin guardar.",
+        "Save your avatar",
+        "Save to apply the design and color to your account. Cancel or close to discard the selection.",
+        "Salvar avatar",
+        "Salve para aplicar desenho e cor à conta. Cancelar ou fechar descarta a seleção."
+      ]
+    }
+  ],
+  "reminder": [
+    {
+      "anchor": "reminder-fields",
+      "message": [
+        "Nuevo recordatorio",
+        "Elige la mascota y completa título, fecha, hora y notas. La mascota seleccionada será la dueña de este recordatorio.",
+        "New reminder",
+        "Choose the pet, then enter title, date, time and notes. The reminder belongs to the selected pet.",
+        "Novo lembrete",
+        "Escolha o pet e informe título, data, hora e notas. O lembrete pertence ao pet selecionado."
+      ]
+    },
+    {
+      "anchor": "reminder-google",
+      "message": [
+        "Google Calendar es opcional",
+        "Activa esta opción si quieres sincronizar el recordatorio. Si falta vincular Google, se te pedirá autorizar el acceso. Puedes guardar un recordatorio local sin sincronizarlo.",
+        "Google Calendar is optional",
+        "Enable this option to sync the reminder. You may be asked to link and authorize Google. Local reminders do not require synchronization.",
+        "Google Calendar é opcional",
+        "Ative para sincronizar o lembrete. Se necessário, será solicitado vincular e autorizar o Google. Lembretes locais não exigem sincronização."
+      ]
+    },
+    {
+      "anchor": "reminder-save",
+      "message": [
+        "Guardar recordatorio",
+        "Revisa los datos y guarda cuando estén correctos. Cerrar el formulario no crea el recordatorio.",
+        "Save reminder",
+        "Review the details and save when ready. Closing the form does not create the reminder.",
+        "Salvar lembrete",
+        "Confira os dados e salve quando estiverem corretos. Fechar o formulário não cria o lembrete."
+      ]
+    }
+  ],
+  "google-link": [
+    {
+      "anchor": "google-link-panel",
+      "message": [
+        "Autorizar la sincronización",
+        "Vincular abre el proceso de autorización de Google para el calendario. Es opcional: revisa los permisos y utiliza Cancelar si prefieres mantener recordatorios locales.",
+        "Authorize synchronization",
+        "Linking opens Google’s calendar authorization. This is optional: review permissions or cancel to keep local reminders.",
+        "Autorizar sincronização",
+        "Vincular abre a autorização do calendário no Google. É opcional: confira as permissões ou cancele para manter lembretes locais."
+      ]
+    }
+  ],
+  "backup-export": [
+    {
+      "anchor": "backup-tabs",
+      "message": [
+        "Exportar o importar",
+        "Exportar descarga una mascota de esta cuenta. Importar crea una nueva mascota a partir de un archivo de respaldo, incluso si proviene de otra cuenta.",
+        "Export or import",
+        "Export downloads a pet from this account. Import creates a new pet from a backup file, including files from another account.",
+        "Exportar ou importar",
+        "Exportar baixa um pet desta conta. Importar cria um novo pet a partir de um backup, inclusive de outra conta."
+      ]
+    },
+    {
+      "anchor": "backup-export",
+      "message": [
+        "Seleccionar y descargar",
+        "Selecciona tu mascota y descarga el archivo con sus datos e imágenes compatibles. El original no cambia. Conserva el archivo en un lugar seguro y compártelo solo con personas de confianza.",
+        "Select and download",
+        "Choose your pet and download its compatible records and images. The original is unchanged. Store and share the file securely.",
+        "Selecionar e baixar",
+        "Escolha o pet e baixe os dados e imagens compatíveis. O original não muda. Guarde e compartilhe o arquivo com segurança."
+      ]
+    }
+  ],
+  "backup-import": [
+    {
+      "anchor": "backup-import",
+      "message": [
+        "Cargar un respaldo",
+        "Selecciona un archivo de +Cuidado. Primero se muestra una vista previa: cargar el archivo no crea una mascota. Puedes importar aunque todavía no tengas mascotas.",
+        "Load a backup",
+        "Choose a +Cuidado file to preview it. Selecting a file does not create a pet. You can import even without any pets yet.",
+        "Carregar um backup",
+        "Escolha um arquivo do +Cuidado para ver a prévia. Selecionar o arquivo não cria um pet. É possível importar mesmo sem pets."
+      ]
+    }
+  ],
+  "backup-preview": [
+    {
+      "anchor": "backup-preview",
+      "message": [
+        "Revisar antes de importar",
+        "Comprueba la mascota, los registros y las advertencias de compatibilidad. Marca la confirmación y pulsa Importar solo cuando estés de acuerdo. Se creará una copia independiente en tu cuenta; puedes deslizar hasta los botones. Si hay un error incierto, no repitas la operación sin revisar si la mascota ya apareció.",
+        "Review before importing",
+        "Check the pet, records and compatibility warnings. Check confirmation and select Import when ready. This creates an independent copy; scroll to the buttons if needed. If the outcome is uncertain, check your pet list before trying again.",
+        "Conferir antes de importar",
+        "Confira o pet, os registros e os avisos de compatibilidade. Marque a confirmação e importe quando estiver de acordo. Uma cópia independente será criada; role até os botões. Se o resultado for incerto, confira a lista de pets antes de tentar novamente."
+      ]
+    }
+  ],
+  "nutrition-buy": [
+    {
+      "anchor": "nutrition-buy-fields",
+      "message": [
+        "Compra e inventario",
+        "Indica marca, cantidad, unidad y costo cuando corresponda. Comprueba la cantidad antes de registrar la compra. Las existencias alimentan las estimaciones; los conflictos de alimento compartido muestran opciones antes de aplicar cambios.",
+        "Purchase and stock",
+        "Enter brand, quantity, units and cost when applicable. Check quantities before registering. Stock feeds estimates; shared-food conflicts offer choices before applying changes.",
+        "Compra e estoque",
+        "Informe marca, quantidade, unidade e custo quando aplicável. Confira antes de registrar. O estoque alimenta estimativas; conflitos de alimento compartilhado mostram opções antes de aplicar alterações."
+      ]
+    }
+  ],
+  "map": [
+    {
+      "anchor": "map-search",
+      "message": [
+        "Buscar otra zona",
+        "Escribe una zona y selecciona una sugerencia para mover la búsqueda. El mapa parte de tu ubicación cuando autorizas el permiso del navegador.",
+        "Search another area",
+        "Type an area and choose a suggestion to move the search. The map starts from your location when browser permission is allowed.",
+        "Buscar outra região",
+        "Digite uma região e escolha uma sugestão. O mapa parte da sua localização quando o navegador recebe permissão."
+      ]
+    },
+    {
+      "anchor": "map-canvas",
+      "message": [
+        "Clínicas del mapa",
+        "Los marcadores representan clínicas encontradas por Google. Selecciona uno para consultar nombre, dirección y valoración cuando esté disponible; verifica la información con la clínica antes de acudir.",
+        "Clinics on the map",
+        "Markers show clinics found by Google. Select one for its name, address and available rating; confirm details with the clinic before visiting.",
+        "Clínicas no mapa",
+        "Os marcadores mostram clínicas encontradas pelo Google. Selecione para consultar nome, endereço e avaliação disponível; confirme os dados com a clínica antes de ir."
+      ]
+    },
+    {
+      "anchor": "map-recenter",
+      "message": [
+        "Volver a tu ubicación",
+        "Este botón vuelve a centrar el mapa en tu ubicación y actualiza la búsqueda de clínicas cercanas.",
+        "Return to your location",
+        "Recenter the map on your location and refresh nearby clinics here.",
+        "Voltar à localização",
+        "Centralize novamente o mapa na sua localização e atualize a busca de clínicas próximas."
+      ]
+    }
+  ],
+  "map-clinic": [
+    {
+      "anchor": "map-clinic-card",
+      "message": [
+        "Guardar una clínica favorita",
+        "Consulta los datos de la clínica y usa el ícono de favorito para vincularla. La confirmación permite elegir entre la mascota actual o todas las mascotas de tu cuenta.",
+        "Save a favorite clinic",
+        "Review clinic details and use the favorite icon to link it. Confirmation lets you choose the current pet or all pets in your account.",
+        "Salvar clínica favorita",
+        "Confira os dados e use o ícone de favorito. A confirmação permite escolher o pet atual ou todos os pets da conta."
+      ]
+    }
+  ],
+  "map-favorite": [
+    {
+      "anchor": "map-favorite-panel",
+      "message": [
+        "Elegir las mascotas",
+        "Confirma si quieres guardar esta clínica para todas tus mascotas o solo para la seleccionada. Cancelar deja la selección sin guardar.",
+        "Choose the pets",
+        "Save this clinic for all your pets or only the selected one. Cancel leaves the selection unsaved.",
+        "Escolher os pets",
+        "Salve a clínica para todos os pets ou somente o selecionado. Cancelar deixa a seleção sem salvar."
+      ]
+    }
+  ],
+  "reminder-edit": [
+    {
+      "anchor": "reminder-fields",
+      "message": [
+        "Editar recordatorio",
+        "Actualiza los datos del recordatorio seleccionado. Revisa mascota, fecha y hora antes de guardar.",
+        "Edit reminder",
+        "Update the selected reminder. Check the pet, date and time before saving.",
+        "Editar lembrete",
+        "Atualize o lembrete selecionado. Confira pet, data e hora antes de salvar."
+      ]
+    },
+    {
+      "anchor": "reminder-google",
+      "message": [
+        "Google Calendar es opcional",
+        "Activa esta opción si quieres sincronizar el recordatorio. Si falta vincular Google, se te pedirá autorizar el acceso. Puedes guardar un recordatorio local sin sincronizarlo.",
+        "Google Calendar is optional",
+        "Enable this option to sync the reminder. You may be asked to link and authorize Google. Local reminders do not require synchronization.",
+        "Google Calendar é opcional",
+        "Ative para sincronizar o lembrete. Se necessário, será solicitado vincular e autorizar o Google. Lembretes locais não exigem sincronização."
+      ]
+    },
+    {
+      "anchor": "reminder-save",
+      "message": [
+        "Guardar recordatorio",
+        "Revisa los datos y guarda cuando estén correctos. Cerrar el formulario no crea el recordatorio.",
+        "Save reminder",
+        "Review the details and save when ready. Closing the form does not create the reminder.",
+        "Salvar lembrete",
+        "Confira os dados e salve quando estiverem corretos. Fechar o formulário não cria o lembrete."
+      ]
+    }
+  ]
+});
+detailedSteps.home = [
+  { anchor: 'home-advice', message: ['Consejos y próximo cuidado', 'El globo muestra consejos para la especie de tu mascota o su recordatorio más cercano. Consulta las fechas y confirma los cuidados con tu veterinario.', 'Tips and upcoming care', 'The bubble shows species-specific tips or the nearest reminder for this pet. Check dates and confirm care with your veterinarian.', 'Dicas e próximos cuidados', 'O balão mostra dicas para a espécie ou o lembrete mais próximo deste pet. Confira datas e confirme os cuidados com o veterinário.'] },
+  ...introductorySteps.home.map(([anchor, ...message]) => ({ anchor, message })),
+];
+detailedSteps.nutrition.push({ anchor: 'nutrition-settings-fields', message: ['Porciones, agua y alimento compartido', 'Ajusta la porción diaria y su unidad, la meta de agua y el reinicio. Si hay alimento disponible, puedes compartirlo con otras mascotas de tu cuenta. Guarda para aplicar los cambios; las cantidades mostradas son estimaciones.', 'Portions, water and shared food', 'Set daily portions and units, water goal and reset. Available food can be shared with other pets in your account. Save changes; displayed quantities are estimates.', 'Porções, água e alimento compartilhado', 'Ajuste porção e unidade, meta de água e reinício. O alimento disponível pode ser compartilhado com outros pets da conta. Salve as alterações; as quantidades exibidas são estimativas.'] });
+
+detailedSteps.login = [
+  { anchor: 'login-fields', message: ['Iniciar sesión', 'Introduce el correo y contraseña de tu cuenta. Los errores se indican junto al campo correspondiente. También puedes continuar con Google; si es una cuenta nueva, se solicitará aceptar las políticas antes de crearla.', 'Sign in', 'Enter your account email and password. Errors identify the field. You can also continue with Google; new accounts must accept the policies before creation.', 'Entrar', 'Informe e-mail e senha da conta. Os erros indicam o campo. Também é possível continuar com Google; novas contas precisam aceitar as políticas antes do cadastro.'] },
+];
+detailedSteps.register = [
+  { anchor: 'registration-fields', message: ['Crear tu cuenta', 'Completa nombre, correo y contraseña. Revisa los mensajes de cada campo. Después del registro se envía un enlace para verificar tu correo antes de iniciar sesión.', 'Create your account', 'Enter name, email and password and check field messages. Registration sends an email verification link required before signing in.', 'Criar sua conta', 'Informe nome, e-mail e senha e confira os avisos dos campos. O cadastro envia um link de verificação necessário antes de entrar.'] },
+  { anchor: 'registration-acceptance', message: ['Consultar y aceptar las políticas', 'Abre los enlaces para leer ambos documentos sin perder lo escrito. Después marca la casilla si estás de acuerdo; el registro requiere tu aceptación. Esta casilla no concede permisos de ubicación ni calendario.', 'Read and accept the policies', 'Open both documents without losing your entries. Then check the box if you agree; registration requires acceptance. This does not grant location or calendar permissions.', 'Ler e aceitar as políticas', 'Abra os documentos sem perder os dados digitados. Marque a caixa se concordar; o cadastro exige aceitação. Isto não concede permissões de localização ou calendário.'] },
+];
+
+Object.assign(detailedSteps, {
+  'vaccine-history': [{ anchor: 'vaccine-history-panel', message: ['Dosis y próximos refuerzos', 'Aquí consultas las fechas de aplicación y los refuerzos registrados para esta vacuna. Registrar nueva dosis abre la edición de la cartilla; no añade una dosis automáticamente.', 'Doses and boosters', 'View recorded dose and booster dates for this vaccine. Register new dose opens the record editor; it does not add a dose automatically.', 'Doses e reforços', 'Consulte as datas de aplicação e reforços registrados. Registrar nova dose abre a edição da carteira; não adiciona uma dose automaticamente.'] }],
+  'record-photo': [{ anchor: 'record-photo-image', message: ['Consultar la fotografía', 'Esta vista amplía la fotografía de la cartilla. Cierra con la X o pulsa fuera de la imagen para regresar; no cambia el archivo guardado.', 'View photo', 'This view enlarges the record photo. Close with X or select outside the image to return; the saved file is unchanged.', 'Consultar foto', 'Esta tela amplia a foto da carteira. Feche com X ou toque fora da imagem para voltar; o arquivo salvo não muda.'] }],
+  'nutrition-conflict': [{ anchor: 'nutrition-conflict-panel', message: ['Revisar el alimento compartido', 'Las mascotas elegidas tienen inventarios que requieren resolver un conflicto. Lee el resumen antes de unirlos. La alternativa disponible permite salir de esta operación sin aceptar la unión propuesta.', 'Review shared food', 'The selected pets have inventories that require resolving a conflict. Read the summary before merging. The alternative lets you leave this operation without accepting the proposed merge.', 'Conferir alimento compartilhado', 'Os pets escolhidos possuem estoques com um conflito a resolver. Leia o resumo antes de unir. A alternativa permite sair desta operação sem aceitar a união proposta.'] }],
+});

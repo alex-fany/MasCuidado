@@ -212,7 +212,7 @@ export default function NutricionModal({ isOpen, onClose, pet, onSave }) {
   const optionStyle = "bg-[var(--brand-modal-bg)] text-[var(--brand-text)]";
 
   return (
-    <div ref={fieldsRef} data-tour-window="nutrition" className="fixed inset-0 z-[11000] flex items-center justify-center p-4 bg-[var(--brand-backdrop)] backdrop-blur-md animate-in fade-in duration-200">
+    <div ref={fieldsRef} data-tour-window="nutrition" data-tour-section={activeTab} className="fixed inset-0 z-[11000] flex items-center justify-center p-4 bg-[var(--brand-backdrop)] backdrop-blur-md animate-in fade-in duration-200">
       <div className="bg-[var(--brand-modal-bg)] rounded-[2.5rem] w-full max-w-md p-8 shadow-2xl border-4 border-[var(--brand-primary)]/20 animate-in zoom-in-95 duration-300 relative overflow-hidden flex flex-col max-h-[90vh]">
         
         {!conflictData && !success && (
@@ -249,7 +249,7 @@ export default function NutricionModal({ isOpen, onClose, pet, onSave }) {
 
             <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
                 {activeTab === 'config' ? (
-                    <div className="space-y-5 animate-in slide-in-from-right-4 duration-300">
+                    <div data-tour-anchor="nutrition-settings-fields" className="space-y-5 animate-in slide-in-from-right-4 duration-300">
                         {alimentoStatus ? (
                           <div className="bg-[var(--brand-surface-muted)] p-5 rounded-3xl border-2 border-[var(--brand-primary)]/10 text-left">
                              <div className="flex justify-between items-center mb-4">
@@ -387,7 +387,7 @@ export default function NutricionModal({ isOpen, onClose, pet, onSave }) {
                         </button>
                     </div>
                 ) : (
-                    <div className="space-y-4 animate-in slide-in-from-left-4 duration-300 text-left">
+                    <div data-tour-anchor="nutrition-buy-fields" className="space-y-4 animate-in slide-in-from-left-4 duration-300 text-left">
                         <Input 
                             label={t('nutri_brand')}
                             value={data.marca}
@@ -447,7 +447,7 @@ export default function NutricionModal({ isOpen, onClose, pet, onSave }) {
         )}
 
         {conflictData && !success && (
-          <div className="flex-1 flex flex-col items-center justify-center p-4 z-[60] animate-in fade-in duration-300">
+          <div data-tour-window="nutrition-conflict" data-tour-anchor="nutrition-conflict-panel" className="flex-1 flex flex-col items-center justify-center p-4 z-[60] animate-in fade-in duration-300">
              <div className="w-20 h-20 bg-orange-500/10 rounded-full flex items-center justify-center mb-6 border-4 border-orange-500/20">
                 <span className="text-4xl animate-pulse"><CustomIcon name="ICON-033" /></span>
              </div>

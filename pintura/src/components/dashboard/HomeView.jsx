@@ -149,7 +149,7 @@ export default function HomeView({ activePet, reminders, onPetUpdated }) {
     <div className="flex-1 min-h-0 w-full flex flex-col items-center relative overflow-y-auto overscroll-y-contain touch-pan-y custom-scrollbar no-scrollbar px-2 sm:px-4 pt-8 sm:pt-10 pb-8 sm:pb-10">
       {/* El contenido conserva su altura: en pantallas bajas se desplaza sin recortar la etiqueta del globo. */}
       <main className="w-full max-w-2xl shrink-0 flex flex-col items-center justify-center my-auto">
-        <div className="w-full flex justify-center shrink-0">
+        <div data-tour-anchor="home-advice" className="w-full flex justify-center shrink-0">
           <InfoBubble key={activePet.id} activeReminder={nearestReminder} activePet={activePet} now={now} />
         </div>
 
@@ -367,8 +367,8 @@ export default function HomeView({ activePet, reminders, onPetUpdated }) {
 
       {/* Modal Historial de Vacuna Específica */}
       {selectedVaccineGroup && (
-         <div className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-[var(--brand-modal-bg)] rounded-[2.5rem] w-full max-w-sm p-7 shadow-2xl border-4 border-purple-500/20 animate-in zoom-in-95 duration-300">
+         <div data-tour-window="vaccine-history" className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-200">
+            <div data-tour-anchor="vaccine-history-panel" className="bg-[var(--brand-modal-bg)] rounded-[2.5rem] w-full max-w-sm p-7 shadow-2xl border-4 border-purple-500/20 animate-in zoom-in-95 duration-300">
                <div className="flex justify-between items-center mb-6">
                   <div>
                     <h3 className="text-xl font-black text-purple-600 italic tracking-tighter leading-none">{selectedVaccineGroup.name}</h3>
@@ -411,13 +411,13 @@ export default function HomeView({ activePet, reminders, onPetUpdated }) {
 
       {/* Lightbox para ver fotos de la cartilla en grande */}
       {selectedPhoto && (
-        <div className="fixed inset-0 bg-black/95 z-[20000] flex items-center justify-center p-4 animate-in fade-in duration-300" onClick={() => setSelectedPhoto(null)}>
+        <div data-tour-window="record-photo" className="fixed inset-0 bg-black/95 z-[20000] flex items-center justify-center p-4 animate-in fade-in duration-300" onClick={() => setSelectedPhoto(null)}>
            <button className="absolute top-10 right-10 text-white/60 hover:text-white p-2">
               <CloseIcon />
            </button>
            <img 
              src={selectedPhoto?.startsWith("http") ? selectedPhoto : `/uploads/${selectedPhoto}`} 
-             alt="Zoom Cartilla" 
+             data-tour-anchor="record-photo-image" alt="Zoom Cartilla"
              className="max-w-full max-h-full object-contain rounded-xl shadow-2xl animate-in zoom-in-95 duration-500" 
            />
         </div>

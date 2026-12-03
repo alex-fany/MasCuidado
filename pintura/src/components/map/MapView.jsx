@@ -272,7 +272,7 @@ export default function MapView({ activePet, onPetUpdated }) {
   }
 
   return (
-    <section className="h-full w-full max-w-4xl mx-auto flex flex-col px-4 pt-0 pb-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden text-left">
+    <section data-tour-anchor="map-overview" className="h-full w-full max-w-4xl mx-auto flex flex-col px-4 pt-0 pb-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden text-left">
       <header className="mb-4 flex justify-between items-center px-2 shrink-0">
         <div className="text-left">
           <h2 className="text-2xl md:text-3xl font-black text-white drop-shadow-[0_4px_8px_rgba(45,155,150,0.4)] tracking-tight">
@@ -303,8 +303,8 @@ export default function MapView({ activePet, onPetUpdated }) {
              </button>
           </div>
         ) : (
-          <div className="w-full h-full relative animate-in fade-in duration-1000">
-            <div ref={searchContainerRef} className="absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md z-20">
+          <div data-tour-anchor="map-canvas" className="w-full h-full relative animate-in fade-in duration-1000">
+            <div data-tour-anchor="map-search" ref={searchContainerRef} className="absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md z-20">
               <div className="relative group">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
                   <SearchIcon />
@@ -398,7 +398,7 @@ export default function MapView({ activePet, onPetUpdated }) {
 
               {selectedPlace && (
                 <InfoWindow position={selectedPlace.geometry.location} onCloseClick={() => setSelectedPlace(null)}>
-                  <div className="p-1 min-w-[180px] max-w-[240px] font-sans text-left">
+                  <div data-tour-window="map-clinic" data-tour-anchor="map-clinic-card" className="p-1 min-w-[180px] max-w-[240px] font-sans text-left">
                     <div className="flex justify-between items-start gap-2 mb-1">
                       <h4 className="font-bold text-[#2d9b96] text-sm leading-tight">{selectedPlace.name}</h4>
                       <button onClick={() => handleFavoriteClick(selectedPlace)} className="shrink-0 hover:scale-110 transition-transform active:scale-90">
@@ -415,7 +415,7 @@ export default function MapView({ activePet, onPetUpdated }) {
             </GoogleMap>
 
             <button 
-              onClick={handleRecenter}
+              data-tour-anchor="map-recenter" onClick={handleRecenter}
               className="absolute bottom-6 left-6 w-14 h-14 bg-[#2d9b96] text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all border-4 border-white/50 z-10 group"
             >
               <div className="group-hover:rotate-12 transition-transform duration-300">
@@ -425,8 +425,8 @@ export default function MapView({ activePet, onPetUpdated }) {
 
             {/* Modal de Confirmación de Favoritos */}
             {showConfirmModal && (
-              <div className="absolute inset-0 z-[100] flex items-center justify-center p-4 bg-[#0a1f1e]/40 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-white rounded-2xl p-5 shadow-2xl border-2 border-[#3aaba5]/20 max-w-[280px] sm:max-w-xs w-full animate-in zoom-in-95 duration-200 text-center">
+              <div data-tour-window="map-favorite" className="absolute inset-0 z-[100] flex items-center justify-center p-4 bg-[#0a1f1e]/40 backdrop-blur-sm animate-in fade-in duration-200">
+                <div data-tour-anchor="map-favorite-panel" className="bg-white rounded-2xl p-5 shadow-2xl border-2 border-[#3aaba5]/20 max-w-[280px] sm:max-w-xs w-full animate-in zoom-in-95 duration-200 text-center">
                   <div className="w-11 h-11 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-2.5 border-2 border-teal-100">
                     <ClinicFavoriteIcon filled />
                   </div>

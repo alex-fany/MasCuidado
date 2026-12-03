@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Joyride, EVENTS, STATUS } from 'react-joyride';
 import { useSettings } from '../../context/SettingsContext';
 import { introductorySteps, windowMessages, viewMessages, detailedSteps } from './tutorialContent';
-import { screenTutorial } from './tutorialState';
+import { screenTutorial, windowTutorial } from './tutorialState';
 
 const visible = element => element && element.getClientRects().length > 0;
 
-export default function GuidedTutorials({ userId, view, hasPets, loading }) {
+export default function GuidedTutorials({ userId, view, hasPets, loading, guestPage }) {
   const { language } = useSettings();
   const [tour, setTour] = useState(null);
   const seen = useRef(null);
@@ -17,9 +17,13 @@ export default function GuidedTutorials({ userId, view, hasPets, loading }) {
   const offset = language === 'en' ? 2 : language === 'pt' ? 4 : 0;
 
   useEffect(() => {
-    if (!userId || loading) return;
+    if ((!userId && !['login', 'register'].includes(guestPage)) || loading) return;
     const abort = new AbortController();
-    fetch('/api/tutorials', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, signal: abort.signal })
+    if (!userId) {
+      // Antes del registro no existe una cuenta: solo se recuerda la explicación en esta sesión del navegador.
+      try { const saved = JSON.parse(sessionStorage.getItem('masCuidado_guest_tutorials') || '[]'); seen.current = new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []); }
+      catch { seen.current = new Set(); }
+    } else fetch('/api/tutorials', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, signal: abort.signal })
       .then(async response => {
         if (!response.ok) throw new Error('progreso');
         const data = await response.json();
@@ -35,8 +39,10 @@ export default function GuidedTutorials({ userId, view, hasPets, loading }) {
       const modal = windows.at(-1);
       const name = modal?.dataset.tourWindow;
       const section = modal?.dataset.tourSection;
-      let key = modal ? (name === 'settings' && section !== 'main' ? (['theme', 'language'].includes(section) ? section : null) : name) : screenTutorial(view, hasPets);
+      let key = modal ? windowTutorial(name, section) : guestPage || screenTutorial(view, hasPets);
       if (!modal && view === 'home' && !seen.current.has('welcome')) key = 'welcome';
+      // Los diálogos nativos ocupan la capa superior: no se superpone un recorrido detrás de ellos.
+      if (document.querySelector('dialog[open]') || modal?.getAttribute('aria-busy') === 'true') key = null;
       if (active.current) {
         if (active.current !== key) { active.current = null; setTour(null); }
         return;
@@ -51,7 +57,8 @@ export default function GuidedTutorials({ userId, view, hasPets, loading }) {
       let steps;
       if (definitions) {
         steps = definitions.map(definition => {
-          const target = scope.querySelector(`[data-tour-anchor="${definition.anchor}"]`);
+          const selector = `[data-tour-anchor="${definition.anchor}"]`;
+          const target = scope.matches?.(selector) ? scope : scope.querySelector(selector);
           if (!visible(target)) return definition.optional ? null : false;
           const content = definition.mobile ? <>
             <span className="hidden lg:inline">{definition.message[offset + 1]}</span>
@@ -90,10 +97,24 @@ export default function GuidedTutorials({ userId, view, hasPets, loading }) {
       setTour({ key, steps });
     }, 200);
     return () => { abort.abort(); window.clearInterval(timer); };
-  }, [userId, view, hasPets, loading, offset]);
+  }, [userId, view, hasPets, loading, offset, guestPage]);
 
   const warning = language === 'en' ? 'Tutorial progress could not be synchronized. Use Help → Replay tutorials to try again.' : language === 'pt' ? 'Não foi possível sincronizar os tutoriais. Use Ajuda → Repetir tutoriais para tentar novamente.' : 'No se pudo sincronizar el progreso de los tutoriales. Usa Ayuda → Repetir tutoriales para volver a intentarlo.';
-  const banner = notice && <div role="status" className="fixed bottom-24 inset-x-4 z-[50001] p-3 rounded-2xl bg-[var(--brand-modal-bg)] text-[var(--brand-text)] shadow-xl text-sm"><p>{warning}</p><button type="button" onClick={() => setNotice(false)}>{language === 'en' ? 'Close' : language === 'pt' ? 'Fechar' : 'Cerrar'}</button></div>;
+  const banner = notice && (
+    <div
+      role="status"
+      className="fixed bottom-24 inset-x-4 max-w-lg mx-auto z-[50001] p-3.5 rounded-2xl bg-[var(--brand-modal-bg)] text-[var(--brand-text)] border-2 border-[var(--brand-primary)]/25 shadow-xl text-sm flex items-center justify-between gap-3"
+    >
+      <p className="font-semibold leading-snug text-left">{warning}</p>
+      <button
+        type="button"
+        onClick={() => setNotice(false)}
+        className="shrink-0 px-3.5 py-1.5 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-button-text)] font-bold text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
+      >
+        {language === 'en' ? 'Close' : language === 'pt' ? 'Fechar' : 'Cerrar'}
+      </button>
+    </div>
+  );
   if (!tour || loading) return banner;
   const locale = language === 'en'
     ? { back: 'Back', close: 'Close', last: 'Finish', next: 'Next', skip: 'Skip', nextWithProgress: 'Next ({current}/{total})' }
@@ -112,7 +133,9 @@ export default function GuidedTutorials({ userId, view, hasPets, loading }) {
       if (event.type !== EVENTS.TOUR_END || ![STATUS.FINISHED, STATUS.SKIPPED].includes(event.status)) return;
       if (shown.current && !failed.current) {
         seen.current.add(tour.key);
-        fetch(`/api/tutorials/${tour.key}`, { method: 'PUT', headers: {
+        if (!userId) {
+          try { sessionStorage.setItem('masCuidado_guest_tutorials', JSON.stringify([...seen.current])); } catch { /* El acceso a la cuenta no depende del almacenamiento del tutorial. */ }
+        } else fetch(`/api/tutorials/${tour.key}`, { method: 'PUT', headers: {
           Authorization: `Bearer ${localStorage.getItem('token')}`, 'Content-Type': 'application/json',
         }, body: '{}' }).then(response => { if (!response.ok) setNotice(true); }).catch(() => setNotice(true));
       } else {

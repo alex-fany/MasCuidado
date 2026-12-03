@@ -311,7 +311,7 @@ export default function EditCartillaModal({ isOpen, onClose, pet, onSave, prefil
           </button>
         </div>
 
-        <div className="p-8 space-y-10 overflow-y-auto custom-scrollbar">
+        <div data-tour-anchor="medical-fields" className="p-8 space-y-10 overflow-y-auto custom-scrollbar">
           
           {/* Información y diagnóstico */}
           <section className="space-y-4">

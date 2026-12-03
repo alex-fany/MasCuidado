@@ -153,6 +153,7 @@ model Usuario {
   correo             String         @unique @map("correo") @db.VarChar(150)
   password           String?        @map("password") @db.VarChar(255)
   googleId           String?        @unique @map("google_id") @db.VarChar(255)
+  sessionVersion     Int            @default(0) @map("session_version")
   googleRefreshToken String?        @map("google_refresh_token")
   telefono           String?        @map("telefono") @db.VarChar(20)
   fechaRegistro      DateTime?      @default(now()) @map("fecha_registro") @db.Timestamp(6)
@@ -161,6 +162,7 @@ model Usuario {
   estado             String         @default("Activo") @map("estado") @db.VarChar(20)
   mascotas           Mascota[]
   recordatorios      Recordatorio[]
+  legalAcceptances   LegalAcceptance[]
   tutorialProgress   TutorialProgress[]
   settings           UserSettings?
   reset_token       String?
@@ -202,4 +204,17 @@ model TutorialProgress {
 
   @@id([userId, tourId])
   @@map("tutorial_progress")
+}
+
+// Solo se registran aceptaciones explícitas; no se atribuye consentimiento a cuentas anteriores.
+model LegalAcceptance {
+  id             String   @id @default(uuid()) @map("id_aceptacion")
+  userId         String   @map("id_usuario")
+  privacyVersion String   @map("version_privacidad") @db.VarChar(30)
+  termsVersion   String   @map("version_condiciones") @db.VarChar(30)
+  acceptedAt     DateTime @default(now()) @map("aceptado_en")
+  user           Usuario  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("aceptacion_legal")
 }

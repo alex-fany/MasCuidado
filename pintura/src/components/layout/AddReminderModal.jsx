@@ -203,7 +203,7 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
 
   return (
     <>
-      <div className="fixed inset-0 bg-[var(--brand-backdrop)] backdrop-blur-xl z-[9999] flex items-center justify-center p-4 overflow-hidden animate-in fade-in duration-300">
+      <div data-tour-window={editReminder ? "reminder-edit" : "reminder"} className="fixed inset-0 bg-[var(--brand-backdrop)] backdrop-blur-xl z-[9999] flex items-center justify-center p-4 overflow-hidden animate-in fade-in duration-300">
         <div 
           className="rounded-[2rem] sm:rounded-[3rem] w-full max-w-lg p-5 sm:p-8 shadow-2xl relative border-2 sm:border-4 border-[var(--brand-primary)]/20 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300"
           style={{ background: 'var(--brand-modal-gradient)' }}
@@ -218,7 +218,7 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
           </h2>
 
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden text-left mt-3 sm:mt-4">
-            <div className="flex-1 overflow-y-auto pr-2 sm:pr-4 custom-scrollbar space-y-3.5 sm:space-y-5 pb-4 sm:pb-6">
+            <div data-tour-anchor="reminder-fields" className="flex-1 overflow-y-auto pr-2 sm:pr-4 custom-scrollbar space-y-3.5 sm:space-y-5 pb-4 sm:pb-6">
               {error && <div className="p-3 sm:p-4 bg-[var(--brand-danger-muted)] text-[var(--brand-danger)] rounded-2xl text-[10px] sm:text-[11px] font-black border-2 border-[var(--brand-danger)]/10">{error}</div>}
 
               <div className="space-y-1.5 sm:space-y-2 text-left">
@@ -256,7 +256,7 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
                 />
               </div>
 
-              <div 
+              <div data-tour-anchor="reminder-google"
                 className={`p-5 rounded-[2rem] border-2 flex items-center justify-between group cursor-pointer transition-all ${formData.syncGoogle ? 'bg-[var(--brand-primary)]/10 border-[var(--brand-primary)]/20' : 'bg-[var(--brand-surface-muted)] border-[var(--brand-border)] hover:border-[var(--brand-primary)]/20'}`} 
                 onClick={handleToggleSync}
               >
@@ -276,7 +276,7 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
             </div>
 
             <div className="pt-3 sm:pt-4 shrink-0">
-              <button type="submit" className="w-full py-3.5 sm:py-5 bg-[var(--brand-primary)] text-[var(--brand-button-text)] rounded-[1.2rem] sm:rounded-[1.5rem] text-base sm:text-lg shadow-2xl font-black hover:bg-[var(--brand-secondary)] transition-all">
+              <button data-tour-anchor="reminder-save" type="submit" className="w-full py-3.5 sm:py-5 bg-[var(--brand-primary)] text-[var(--brand-button-text)] rounded-[1.2rem] sm:rounded-[1.5rem] text-base sm:text-lg shadow-2xl font-black hover:bg-[var(--brand-secondary)] transition-all">
                 {editReminder ? t('form_save') : t('form_add_rem')}
               </button>
             </div>
@@ -286,9 +286,9 @@ export default function AddReminderModal({ isOpen, onClose, pets = [], onRefresh
 
       {/* Modal de Vinculación de Google */}
       {isLinkingModalOpen && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
+        <div data-tour-window="google-link" className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-[var(--brand-backdrop)] backdrop-blur-sm" onClick={() => setIsLinkingModalOpen(false)}></div>
-          <div className="relative bg-[var(--brand-modal-bg)] rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border-4 border-[var(--brand-primary)]/20 text-center animate-in zoom-in-95 duration-300">
+          <div data-tour-anchor="google-link-panel" className="relative bg-[var(--brand-modal-bg)] rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border-4 border-[var(--brand-primary)]/20 text-center animate-in zoom-in-95 duration-300">
             <div className="w-20 h-20 bg-[var(--brand-surface-muted)] rounded-full flex items-center justify-center mx-auto mb-6 scale-150">
               <GoogleCalendarBrandIcon />
             </div>

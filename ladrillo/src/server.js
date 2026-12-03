@@ -9,6 +9,7 @@ const mascotaRoutes = require('./routes/mascotaRoutes')
 const recordatorioRoutes = require('./routes/recordatorioRoutes')
 const googleCalendarRoutes = require('./routes/googleCalendarRoutes')
 const nutricionRoutes = require('./routes/nutricionRoutes')
+const tutorialRoutes = require('./routes/tutorialRoutes')
 
 const app = express()
 
@@ -18,6 +19,7 @@ app.use('/uploads', express.static('uploads'))
 
 app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)
+app.use('/api/tutorials', tutorialRoutes)
 app.use('/api/mascotas', mascotaRoutes)
 app.use('/api/recordatorios', recordatorioRoutes)
 app.use('/api/google-calendar', googleCalendarRoutes)

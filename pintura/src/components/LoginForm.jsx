@@ -1,3 +1,5 @@
+import { GoogleLegalConsent } from './legal/LegalPolicies';
+import { LEGAL_VERSION } from '../constants/legalContent';
 import { validateAuthFields, serverFieldErrors } from '../utils/formValidation';
 import { useState, useEffect, useRef } from "react"
 import Input from "./Input"
@@ -6,6 +8,8 @@ import { useSettings } from "../context/SettingsContext"
 
 export default function LoginForm({onRegisterClick, onForgotClick, onLoginSuccess}) {
   const { t, language } = useSettings();
+  const googleResponseRef = useRef(null);
+  const [pendingGoogle, setPendingGoogle] = useState(null);
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -54,6 +58,7 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
 
       localStorage.setItem("token", data.token)
       localStorage.setItem("user", JSON.stringify(data.user))
+      setPendingGoogle(null);
       onLoginSuccess(data.user);
 
     } catch (err) {
@@ -88,14 +93,11 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
       if (window.google) {
         clearInterval(interval);
         try {
-          if (!window.__gsi_initialized) {
-            google.accounts.id.initialize({
+          google.accounts.id.initialize({
               client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-              callback: handleGoogleResponse,
+              callback: response => googleResponseRef.current?.(response),
               auto_select: false
-            });
-            window.__gsi_initialized = true;
-          }
+          });
 
           const container = document.getElementById("googleBtnContainer");
           if (container) {
@@ -116,7 +118,7 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
     return () => clearInterval(interval);
   }, [])
 
-  const handleGoogleResponse = async (response) => {
+  const handleGoogleResponse = async (response, acceptedPolicies = false) => {
     setError("");
     setIsLoading(true);
 
@@ -125,14 +127,19 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
       const res = await fetch("/api/auth/google", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken })
+        body: JSON.stringify({ idToken, acceptedPolicies, legalVersion: LEGAL_VERSION })
       })
 
       const data = await res.json()
+      if (res.status === 428 && data.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
+        setPendingGoogle(response);
+        return;
+      }
       if (!res.ok) throw new Error(t('err_google_auth') || "Error con Google Auth")
 
       localStorage.setItem("token", data.token)
       localStorage.setItem("user", JSON.stringify(data.user))
+      setPendingGoogle(null);
       onLoginSuccess(data.user);
 
     } catch (err) {
@@ -142,8 +149,12 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
     }
   }
 
+  // La respuesta de Google utiliza el componente y el idioma actuales, incluso al volver del registro.
+  useEffect(() => { googleResponseRef.current = handleGoogleResponse; });
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+      {pendingGoogle && <GoogleLegalConsent busy={isLoading} onAccept={() => handleGoogleResponse(pendingGoogle, true)} onCancel={() => setPendingGoogle(null)} />}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 sm:gap-4 lg:gap-5" noValidate>
 
         <div className="space-y-0.5 sm:space-y-1 mb-1">
@@ -177,7 +188,7 @@ export default function LoginForm({onRegisterClick, onForgotClick, onLoginSucces
           </div>
         )}
 
-        <div className="space-y-2 sm:space-y-3">
+        <div data-tour-anchor="login-fields" className="space-y-2 sm:space-y-3">
           <Input
             label={t('form_email')}
             type="email"

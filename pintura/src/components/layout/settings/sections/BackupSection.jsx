@@ -129,8 +129,8 @@ export default function BackupSection({ pets = [], activePetId, onPetImported, o
   const buttonClass = 'w-full py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg transition-all active:scale-95 bg-[var(--brand-primary)] text-[var(--brand-button-text)] hover:bg-[var(--brand-secondary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none';
 
   return <SectionWrapper>
-    <section data-tour-window="backup" className="flex flex-col gap-4 pb-6 text-left" aria-busy={busy}>
-      <div className="flex p-1.5 bg-[var(--brand-surface-muted)] rounded-2xl border border-[var(--brand-border)]" role="group">
+    <section data-tour-window="backup" data-tour-section={tab} className="flex flex-col gap-4 pb-6 text-left" aria-busy={busy}>
+      <div className="flex p-1.5 bg-[var(--brand-surface-muted)] rounded-2xl border border-[var(--brand-border)]" role="group" data-tour-anchor="backup-tabs">
         {['export', 'import'].map(item => <button key={item} type="button" disabled={busy} aria-pressed={tab === item}
           onClick={() => { if (!operationRef.current) setTab(item); }}
           className={'flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 ' + (tab === item ? 'bg-[var(--brand-primary)] text-[var(--brand-button-text)] shadow-md' : 'text-[var(--brand-text)] opacity-60')}>
@@ -152,7 +152,7 @@ export default function BackupSection({ pets = [], activePetId, onPetImported, o
         {feedback.metrics && <><p className="font-black text-xs text-[var(--brand-primary)]">{text.importedCounts}</p><Metrics metrics={feedback.metrics} text={text} /></>}
       </div>}
 
-      {tab === 'export' ? <Motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
+      {tab === 'export' ? <Motion.div data-tour-anchor="backup-export" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
         <div className="p-4 bg-[var(--brand-surface)]/60 rounded-3xl border border-[var(--brand-border)] space-y-3">
           <p className="text-[10px] font-black uppercase tracking-wider text-[var(--brand-primary)]">{text.selectPet}</p>
           {pets.length ? pets.map(pet => <button key={pet.id} type="button" disabled={busy} aria-pressed={selectedPet?.id === pet.id}
@@ -167,13 +167,13 @@ export default function BackupSection({ pets = [], activePetId, onPetImported, o
         </div>
         <p className="text-xs text-[var(--brand-text)] opacity-70 font-semibold leading-relaxed">{text.exportDesc}</p>
         <button type="button" disabled={!selectedPet || busy} onClick={handleExport} className={buttonClass}>{text.download}</button>
-      </Motion.div> : <Motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
+      </Motion.div> : <Motion.div data-tour-anchor="backup-import" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
         <input ref={fileInputRef} type="file" accept=".json,application/json" disabled={busy} onChange={handleFileChange} className="hidden" aria-label={text.file} />
         {!selection ? <button type="button" disabled={busy} onClick={() => fileInputRef.current?.click()}
           className="w-full p-7 border-2 border-dashed border-[var(--brand-primary)]/40 rounded-3xl bg-[var(--brand-surface-muted)]/50 hover:bg-[var(--brand-primary)]/5 disabled:opacity-50 text-center">
           <span className="block text-3xl mb-3"><CustomIcon name="ICON-064" /></span><span className="block font-black text-sm text-[var(--brand-primary)]">{text.file}</span>
           <span className="block mt-2 text-[11px] font-semibold text-[var(--brand-text)] opacity-60">{text.fileHint}</span>
-        </button> : <form onSubmit={handleImport} className="p-4 bg-[var(--brand-surface)] rounded-3xl border-2 border-[var(--brand-primary)]/30 space-y-4 shadow-sm">
+        </button> : <form data-tour-window="backup-preview" data-tour-anchor="backup-preview" onSubmit={handleImport} className="p-4 bg-[var(--brand-surface)] rounded-3xl border-2 border-[var(--brand-primary)]/30 space-y-4 shadow-sm">
           <div className="flex justify-between gap-3 items-center">
             <h3 className="font-black text-xs text-[var(--brand-primary)]">{text.preview}</h3>
             <button type="button" disabled={busy} onClick={clearFile} className="text-[10px] font-black text-[var(--brand-danger)] underline disabled:opacity-40">{text.otherFile}</button>

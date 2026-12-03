@@ -297,8 +297,8 @@ export default function CalendarView({ activePet, pets, onRefreshRemindersGlobal
 
       {/* Modal Historial de Vacuna Específica */}
       {selectedVaccineGroup && (
-         <div className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-[var(--brand-modal-bg)] rounded-[2.5rem] w-full max-w-sm p-7 shadow-2xl border-4 border-purple-500/20 animate-in zoom-in-95 duration-300">
+         <div data-tour-window="vaccine-history" className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-200">
+            <div data-tour-anchor="vaccine-history-panel" className="bg-[var(--brand-modal-bg)] rounded-[2.5rem] w-full max-w-sm p-7 shadow-2xl border-4 border-purple-500/20 animate-in zoom-in-95 duration-300">
                <div className="flex justify-between items-center mb-6">
                   <div>
                     <h3 className="text-xl font-black text-purple-600 italic tracking-tighter leading-none">{selectedVaccineGroup.name}</h3>

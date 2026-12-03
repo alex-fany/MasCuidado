@@ -1,7 +1,9 @@
 const { sessionUserId } = require('../services/petAccess');
 
 const tutorialIds = new Set(['welcome', 'home', 'calendar', 'map', 'profile', 'logros',
-  'add', 'edit', 'medical', 'nutrition', 'agenda', 'record', 'water', 'backup', 'settings', 'theme', 'language']);
+  'add', 'edit', 'medical', 'nutrition', 'agenda', 'record', 'water', 'backup', 'settings', 'theme', 'language',
+  'security', 'security-password', 'privacy', 'help', 'avatar', 'reminder', 'reminder-edit', 'google-link',
+  'backup-export', 'backup-import', 'backup-preview', 'nutrition-buy', 'map-clinic', 'map-favorite', 'vaccine-history', 'record-photo', 'nutrition-conflict']);
 
 // El usuario siempre procede de la sesión; el cuerpo no admite propietarios ni IDs externos.
 function createTutorialController(db) {
